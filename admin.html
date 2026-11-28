@@ -30,6 +30,20 @@ footer{background:var(--dark);color:#e3efe7;padding:38px 0 22px;margin-top:30px}
 .admin-route #adminLoginBox{max-width:620px}
 .admin-route .admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){.admin-route .admin-grid{grid-template-columns:1fr}}
+/* Admin product cards follow the public storefront card design. */
+.admin-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.admin-product-card{min-width:0}
+.admin-product-card .product-art{height:175px}
+.admin-product-card .product-body{min-height:190px}
+.admin-product-card .product h3{overflow-wrap:anywhere}
+.admin-product-status{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800}
+.admin-product-status.active{background:#e2f5e8;color:#147a4b}
+.admin-product-status.inactive{background:#fff1d6;color:#8a5700}
+.admin-product-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.admin-product-actions{display:flex;gap:8px;margin-top:12px}
+.admin-product-actions button{flex:1;min-width:0;padding:9px 8px;font-size:13px}
+@media(max-width:850px){.admin-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:520px){.admin-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-product-card .product-art{height:125px}.admin-product-card .product-body{padding:11px;min-height:175px}.admin-product-card .product h3{font-size:14px}.admin-product-card .product p{font-size:12px}.admin-product-card .price{font-size:17px}.admin-product-actions{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -94,7 +108,29 @@ window.clearProductImage=()=>{selectedProductImageFile=null;const input=document
 window.addProduct=async()=>{if(!currentAdmin)return alert("আগে Admin লগইন করুন।");let name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value),category=document.getElementById("pCategory").value.trim()||"অন্যান্য",image_url=document.getElementById("pImage").value.trim(),stock=Number(document.getElementById("pStock").value||0),description=document.getElementById("pDesc").value.trim();if(!name||!Number.isFinite(price)||price<=0)return alert("পণ্যের নাম ও সঠিক দাম দিন।");if(selectedProductImageFile){const ext=(selectedProductImageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=`products/${currentAdmin.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;const {data:uploaded,error:uploadError}=await supabase.storage.from("product-images").upload(path,selectedProductImageFile,{contentType:selectedProductImageFile.type,cacheControl:"3600",upsert:false});if(uploadError)return alert("ছবি আপলোড হয়নি: "+uploadError.message+"\nSupabase-এ product-images Storage bucket ও upload policy তৈরি আছে কি না দেখুন।");image_url=supabase.storage.from("product-images").getPublicUrl(uploaded.path).data.publicUrl;}let {error}=await supabase.from("products").insert({name,price,category,image_url:image_url||null,stock,description,active:true});if(error)return alert("পণ্য যোগ হয়নি: "+error.message);["pName","pPrice","pCategory","pImage","pStock","pDesc"].forEach(id=>document.getElementById(id).value="");window.clearProductImage();await loadProducts();toast("পণ্য ডেটাবেজে যোগ হয়েছে")};
 window.loadAdminProducts=async()=>{if(!currentAdmin)return alert("আগে Admin লগইন করুন।");await loadProducts();toast("পণ্যের তালিকা Refresh হয়েছে");};
 window.renderAdminList=renderAdminList;
-function renderAdminList(){let el=document.getElementById("adminList");if(!el)return;let q=(document.getElementById("adminProductSearch")?.value||"").trim().toLowerCase();let list=products.filter(p=>`${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase().includes(q));let count=document.getElementById("adminProductCount");if(count)count.textContent=`মোট ${products.length}টি পণ্য ডেটাবেজ থেকে লোড হয়েছে • এই অনুসন্ধানে ${list.length}টি পণ্য`;el.innerHTML=list.map(p=>{let inactive=p.active!==true;return `<div style="display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #dce8df"><div style="width:48px;height:48px;flex:0 0 48px;background:#fff;border:1px solid #dce8df;border-radius:8px;display:grid;place-items:center;overflow:hidden">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:contain">`:"🛍️"}</div><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><br><small>${esc(p.category||"অন্যান্য")} · ${money(p.price)} · স্টক: ${p.stock??0}</small><br><small style="color:${inactive?"#9a5b00":"#147a4b"};font-weight:700">${inactive?"Inactive / দোকানে প্রদর্শিত নয়":"Active / দোকানে প্রদর্শিত হচ্ছে"}</small></div><button class="close" onclick="window.deleteProduct('${p.id}')">মুছুন</button></div>`}).join("")||"এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি।";}
+function renderAdminList(){
+ let el=document.getElementById("adminList");if(!el)return;
+ let q=(document.getElementById("adminProductSearch")?.value||"").trim().toLowerCase();
+ let list=products.filter(p=>`${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase().includes(q));
+ let count=document.getElementById("adminProductCount");
+ if(count)count.textContent=`মোট ${products.length}টি পণ্য ডেটাবেজ থেকে লোড হয়েছে • এই অনুসন্ধানে ${list.length}টি পণ্য`;
+ el.className="admin-list admin-product-grid";
+ el.innerHTML=list.map(p=>{
+  let inactive=p.active!==true;
+  let image=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain">`:`<span aria-label="পণ্যের ছবি নেই">🛍️</span>`;
+  return `<article class="product admin-product-card">
+   <div class="product-art">${image}</div>
+   <div class="product-body">
+    <h3>${esc(p.name||"নাম নেই")}</h3>
+    <p>${esc(p.description||p.category||"আপনার পছন্দের পণ্য")}</p>
+    <div class="price">${money(p.price)}</div>
+    <div class="admin-product-meta">${esc(p.category||"অন্যান্য")} · স্টক: ${Number(p.stock??0)}</div>
+    <span class="admin-product-status ${inactive?"inactive":"active"}">${inactive?"Inactive · Public Website-এ নেই":"Active · Public Website-এ আছে"}</span>
+    <div class="admin-product-actions"><button class="btn light" type="button" onclick="window.deleteProduct('${p.id}')">পণ্য মুছুন</button></div>
+   </div>
+  </article>`;
+ }).join("")||'<div class="empty" style="grid-column:1/-1">এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি।</div>';
+}
 window.deleteProduct=async id=>{if(!currentAdmin||!confirm("পণ্যটি মুছে ফেলবেন?"))return;let {error}=await supabase.from("products").delete().eq("id",id);if(error)return alert("মুছতে সমস্যা: "+error.message);await loadProducts();toast("পণ্য মুছে ফেলা হয়েছে")};
 async function loadOrders(){let el=document.getElementById("ordersList");let search=document.getElementById("orderSearch")?.value.trim().toLowerCase()||"";const {data,error}=await supabase.from("orders").select("id,customer_name,phone,district,address,items,total,status,created_at").order("created_at",{ascending:false}).limit(100);if(error){el.textContent="অর্ডার লোড হয়নি: "+error.message;return;}const {data:payments,error:pError}=await supabase.from("order_payment_records").select("order_id,method,transaction_id,payment_status");if(pError){el.textContent="পেমেন্ট তথ্য লোড হয়নি। SQL migration চালানো হয়েছে কি না দেখুন: "+pError.message;return;}let pm=new Map((payments||[]).map(p=>[String(p.order_id),p]));let rows=(data||[]).filter(o=>!search||String(o.id).toLowerCase().includes(search)||("RAY-"+String(o.id).replace(/-/g,"").slice(0,8)).toLowerCase().includes(search)||String(o.phone).includes(search)||String(o.customer_name).toLowerCase().includes(search));el.innerHTML=rows.length?rows.map(o=>{let p=pm.get(String(o.id))||{},pid="RAY-"+String(o.id).replace(/-/g,"").slice(0,8).toUpperCase();return `<div style="padding:12px 4px;border-bottom:1px solid #dce8df"><b>${esc(pid)} · ${esc(o.customer_name)} — ${money(o.total)}</b><br><small>${esc(o.phone)} · ${esc(o.district||"")} · ${new Date(o.created_at).toLocaleString("bn-BD")}</small><p style="margin:5px 0">ঠিকানা: ${esc(o.address||"")}</p><p style="margin:5px 0">${(o.items||[]).map(i=>`${esc(i.name||i.product_name||i.product_id)} × ${i.qty}`).join(", ")}</p><p style="margin:5px 0"><b>Payment:</b> ${esc(p.method||"—")} · <b>Status:</b> ${esc(p.payment_status||"—")}<br><b>Transaction ID:</b> ${esc(p.transaction_id||"N/A")}</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Order:</label><select onchange="window.updateOrderStatus('${o.id}',this.value)"><option value="pending" ${o.status==='pending'?'selected':''}>Pending</option><option value="confirmed" ${o.status==='confirmed'?'selected':''}>Confirmed</option><option value="processing" ${o.status==='processing'?'selected':''}>Processing</option><option value="shipped" ${o.status==='shipped'?'selected':''}>Shipped</option><option value="delivered" ${o.status==='delivered'?'selected':''}>Delivered</option><option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option></select>${p.method==="cod"?`<button class="btn light" onclick="window.markCodPaid('${o.id}')">COD টাকা পেয়েছি</button>`:`<button class="btn light" onclick="window.confirmPayment('${o.id}')">Payment Confirmed</button>`}<button class="close" onclick="window.deleteOrder('${o.id}')">অর্ডার Delete</button></div></div>`}).join(""):'এখনো কোনো অর্ডার আসেনি।'}
 window.updateOrderStatus=async(id,status)=>{let {error}=await supabase.from("orders").update({status}).eq("id",id);if(error)alert("স্ট্যাটাস বদলানো যায়নি: "+error.message);else{toast("অর্ডারের স্ট্যাটাস আপডেট হয়েছে");await loadOrders()}};
