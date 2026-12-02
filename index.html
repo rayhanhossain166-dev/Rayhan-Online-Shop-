@@ -313,7 +313,30 @@ async function checkAdminSession(){const {data:{user}}=await supabase.auth.getUs
 window.adminLogin=async()=>{let email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase())return showAuthMessage("অনুমোদিত Admin ইমেইল ব্যবহার করুন।");if(!password)return showAuthMessage("পাসওয়ার্ড লিখুন।");let {error}=await supabase.auth.signInWithPassword({email,password});if(error)return showAuthMessage("লগইন হয়নি: "+error.message);document.getElementById("adminPassword").value="";await checkAdminSession()};
 window.adminLogout=async()=>{await supabase.auth.signOut();currentAdmin=null;await checkAdminSession();toast("লগআউট হয়েছে")};
 window.addProduct=async()=>{if(!currentAdmin)return alert("আগে Admin লগইন করুন।");let name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value),category=document.getElementById("pCategory").value.trim()||"অন্যান্য",image_url=document.getElementById("pImage").value.trim(),stock=Number(document.getElementById("pStock").value||0),description=document.getElementById("pDesc").value.trim();if(!name||!Number.isFinite(price)||price<=0)return alert("পণ্যের নাম ও সঠিক দাম দিন।");let {error}=await supabase.from("products").insert({name,price,category,image_url:image_url||null,stock,description,active:true});if(error)return alert("পণ্য যোগ হয়নি: "+error.message);["pName","pPrice","pCategory","pImage","pStock","pDesc"].forEach(id=>document.getElementById(id).value="");await loadProducts();toast("পণ্য ডেটাবেজে যোগ হয়েছে")};
-function renderAdminList(){let el=document.getElementById("adminList");if(!el)return;el.innerHTML=products.map(p=>`<div style="padding:7px;border-bottom:1px solid #dce8df">${esc(p.name)} — ${money(p.price)} (স্টক: ${p.stock??0}) <button class="close" onclick="window.deleteProduct('${p.id}')">মুছুন</button></div>`).join("")||"কোনো পণ্য নেই।"}
+function renderAdminList(){
+  let el=document.getElementById("adminList");
+  if(!el)return;
+  el.innerHTML=products.map(p=>`<div style="padding:10px 7px;border-bottom:1px solid #dce8df;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <span>${esc(p.name)} — ${money(p.price)} (স্টক: ${p.stock??0})</span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn light" type="button" onclick="window.copyProductAdLink('${p.id}')">বিজ্ঞাপনের লিংক কপি</button>
+      <button class="close" onclick="window.deleteProduct('${p.id}')">মুছুন</button>
+    </span>
+  </div>`).join("")||"কোনো পণ্য নেই।";
+}
+window.copyProductAdLink=async id=>{
+  const url=window.location.origin+"/?product="+encodeURIComponent(id);
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(url);
+      toast("বিজ্ঞাপনের লিংক কপি হয়েছে");
+    }else{
+      window.prompt("এই লিংকটি কপি করুন:",url);
+    }
+  }catch(error){
+    window.prompt("এই লিংকটি কপি করুন:",url);
+  }
+};
 window.deleteProduct=async id=>{if(!currentAdmin||!confirm("পণ্যটি মুছে ফেলবেন?"))return;let {error}=await supabase.from("products").delete().eq("id",id);if(error)return alert("মুছতে সমস্যা: "+error.message);await loadProducts();toast("পণ্য মুছে ফেলা হয়েছে")};
 async function loadOrders(){let el=document.getElementById("ordersList");let search=document.getElementById("orderSearch")?.value.trim().toLowerCase()||"";const {data,error}=await supabase.from("orders").select("id,customer_name,phone,district,address,items,total,status,created_at").order("created_at",{ascending:false}).limit(100);if(error){el.textContent="অর্ডার লোড হয়নি: "+error.message;return;}const {data:payments,error:pError}=await supabase.from("order_payment_records").select("order_id,method,transaction_id,payment_status");if(pError){el.textContent="পেমেন্ট তথ্য লোড হয়নি। SQL migration চালানো হয়েছে কি না দেখুন: "+pError.message;return;}let pm=new Map((payments||[]).map(p=>[String(p.order_id),p]));let rows=(data||[]).filter(o=>!search||String(o.id).toLowerCase().includes(search)||("RAY-"+String(o.id).replace(/-/g,"").slice(0,8)).toLowerCase().includes(search)||String(o.phone).includes(search)||String(o.customer_name).toLowerCase().includes(search));el.innerHTML=rows.length?rows.map(o=>{let p=pm.get(String(o.id))||{},pid="RAY-"+String(o.id).replace(/-/g,"").slice(0,8).toUpperCase();return `<div style="padding:12px 4px;border-bottom:1px solid #dce8df"><b>${esc(pid)} · ${esc(o.customer_name)} — ${money(o.total)}</b><br><small>${esc(o.phone)} · ${esc(o.district||"")} · ${new Date(o.created_at).toLocaleString("bn-BD")}</small><p style="margin:5px 0">ঠিকানা: ${esc(o.address||"")}</p><p style="margin:5px 0">${(o.items||[]).map(i=>`${esc(i.name||i.product_name||i.product_id)} × ${i.qty}`).join(", ")}</p><p style="margin:5px 0"><b>Payment:</b> ${esc(p.method||"—")} · <b>Status:</b> ${esc(p.payment_status||"—")}<br><b>Transaction ID:</b> ${esc(p.transaction_id||"N/A")}</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Order:</label><select onchange="window.updateOrderStatus('${o.id}',this.value)"><option value="pending" ${o.status==='pending'?'selected':''}>Pending</option><option value="confirmed" ${o.status==='confirmed'?'selected':''}>Confirmed</option><option value="processing" ${o.status==='processing'?'selected':''}>Processing</option><option value="shipped" ${o.status==='shipped'?'selected':''}>Shipped</option><option value="delivered" ${o.status==='delivered'?'selected':''}>Delivered</option><option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option></select>${p.method==="cod"?`<button class="btn light" onclick="window.markCodPaid('${o.id}')">COD টাকা পেয়েছি</button>`:`<button class="btn light" onclick="window.confirmPayment('${o.id}')">Payment Confirmed</button>`}<button class="close" onclick="window.deleteOrder('${o.id}')">অর্ডার Delete</button></div></div>`}).join(""):'এখনো কোনো অর্ডার আসেনি।'}
 window.updateOrderStatus=async(id,status)=>{let {error}=await supabase.from("orders").update({status}).eq("id",id);if(error)alert("স্ট্যাটাস বদলানো যায়নি: "+error.message);else{toast("অর্ডারের স্ট্যাটাস আপডেট হয়েছে");await loadOrders()}};
