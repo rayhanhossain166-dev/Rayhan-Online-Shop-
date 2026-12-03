@@ -377,6 +377,6 @@ window.confirmPayment=async id=>{if(!currentAdmin)return alert("Admin লগই�
 window.markCodPaid=async id=>{if(!currentAdmin||!confirm("কাস্টমারের কাছ থেকে COD টাকা পেয়েছেন?"))return;let {error}=await supabase.rpc("admin_mark_cod_paid",{p_order_id:id});if(error)return alert("পেমেন্ট আপডেট হয়নি: "+error.message);toast("COD Payment Received");await loadOrders()};
 window.deleteOrder=async id=>{if(!currentAdmin||!confirm("এই অর্ডারটি স্থায়ীভাবে Delete করবেন?"))return;let {error}=await supabase.from("orders").delete().eq("id",id);if(error)return alert("অর্ডার Delete হয়নি: "+error.message);toast("অর্ডার Delete হয়েছে");await loadOrders()};
 async function loadAdminData(){await loadProducts();await loadOrders()}
-document.getElementById("year").textContent=new Date().getFullYear();document.getElementById("search").addEventListener("input",renderProducts);updateCart();renderCart();loadProducts();supabase.auth.onAuthStateChange(()=>{if(document.getElementById("adminPanel").classList.contains("show"))setTimeout(checkAdminSession,0)});
+document.getElementById("year").textContent=new Date().getFullYear();document.getElementById("search").addEventListener("input",renderProducts);updateCart();renderCart();loadProducts();if(new URLSearchParams(window.location.search).get("admin")==="1")window.openAdmin();supabase.auth.onAuthStateChange(()=>{if(document.getElementById("adminPanel").classList.contains("show"))setTimeout(checkAdminSession,0)});
 </script>
 </body></html>
