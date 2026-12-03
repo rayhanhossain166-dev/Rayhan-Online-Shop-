@@ -208,6 +208,7 @@ const ADMIN_EMAIL="rayhanhossain166@gmail.com";
 const DELIVERY_TEXT="সারা বাংলাদেশে";
 const PAYMENT_TEXT="Cash on Delivery / bKash / Nagad";
 let products=[],cart=JSON.parse(localStorage.getItem("ros_cart")||"[]"),activeCategory="সব",currentAdmin=null;
+let productDetailAutoScrolled=false;
 // Public product cache: render the last successful product list immediately, then refresh from Supabase.
 const PRODUCT_CACHE_KEY="ros_public_products_cache_v1";
 function readProductCache(){try{const raw=localStorage.getItem(PRODUCT_CACHE_KEY);if(!raw)return null;const parsed=JSON.parse(raw);return Array.isArray(parsed?.products)?parsed.products:null;}catch(e){console.warn("Product cache unavailable",e);return null;}}
@@ -255,6 +256,16 @@ function renderProducts(){
     }
     if(heading)heading.textContent=p.name||"পণ্যের বিস্তারিত";
     if(subheading)subheading.textContent="পণ্যের বিবরণ ও অর্ডার";
+    // On a direct product link, take the customer straight to the selected product.
+    if(!productDetailAutoScrolled){
+      productDetailAutoScrolled=true;
+      requestAnimationFrame(()=>{
+        const header=document.querySelector("header");
+        const offset=(header?.getBoundingClientRect().height||0)+8;
+        const top=detailBox.getBoundingClientRect().top+window.scrollY-offset;
+        window.scrollTo({top,behavior:"instant"});
+      });
+    }
     detailBox.innerHTML=`<article class="product-detail"><div>${p.image_url?`<img class="product-detail-image" src="${esc(p.image_url)}" alt="${esc(p.name)}">`:'<div class="product-detail-image" style="display:grid;place-items:center;font-size:76px">🛍️</div>'}</div><div class="product-detail-copy"><span class="eyebrow">Rayhan Online Shop</span><h2>${esc(p.name)}</h2><div class="product-detail-price">${money(p.price)}</div><p>${esc(p.description||"এই পণ্যের বিস্তারিত জানতে আমাদের সঙ্গে যোগাযোগ করুন।")}</p><p><b>স্টক:</b> ${Number(p.stock??0)>0?"পাওয়া যাচ্ছে":"স্টক সীমিত / নিশ্চিত করুন"}</p><div class="product-detail-actions"><button class="btn light" type="button" onclick="window.addToCart('${p.id}')">কার্টে যোগ</button><button class="btn primary" type="button" onclick="window.buyNow('${p.id}')">অর্ডার করুন</button></div></div></article>`;
     const related=products.filter(item=>String(item.id)!==String(p.id));
     grid.innerHTML=related.length?`<div style="grid-column:1/-1;margin:8px 0 2px"><h2 style="margin:0;color:var(--dark);font-size:23px">আরও পণ্য দেখুন</h2><p style="margin:4px 0 0;color:var(--muted);font-size:14px">আপনার পছন্দের আরও কালেকশন</p></div>`+related.map(item=>`<article class="product"><a href="/?product=${encodeURIComponent(item.id)}" aria-label="${esc(item.name)} বিস্তারিত" style="display:block;text-decoration:none;color:inherit"><div class="product-art">${item.image_url?`<img src="${esc(item.image_url)}" alt="${esc(item.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain">`:"🛍️"}</div></a><div class="product-body"><h3>${esc(item.name)}</h3><div class="price">${money(item.price)}</div><div class="product-actions"><button class="btn primary" onclick="window.addToCart('${item.id}')">কার্টে যোগ</button><button class="btn light" onclick="window.buyNow('${item.id}')">অর্ডার করুন</button></div></div></article>`).join(""):'<div class="empty">এ মুহূর্তে অন্য কোনো পণ্য নেই।</div>';
