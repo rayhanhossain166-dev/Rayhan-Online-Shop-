@@ -125,6 +125,13 @@ async function renderInventoryAndProfit(){const inv=document.getElementById("inv
 window.addReturnRecord=async()=>{if(!currentAdmin)return alert("Admin লগইন করুন।");let raw=document.getElementById("returnOrderId").value.trim(),product=document.getElementById("returnProductId").value.trim()||null,qty=Number(document.getElementById("returnQty").value),reason=document.getElementById("returnReason").value.trim(),restock=document.getElementById("returnRestock").value==="true";if(!raw||!Number.isInteger(qty)||qty<1)return alert("Order ID ও সঠিক পরিমাণ দিন।");let orderId=raw;if(raw.toUpperCase().startsWith("RAY-")){const {data,error}=await supabase.from("orders").select("id").limit(1000);if(error)return alert(error.message);const o=(data||[]).find(x=>("RAY-"+String(x.id).replace(/-/g,"").slice(0,8)).toUpperCase()===raw.toUpperCase());if(!o)return alert("Order ID পাওয়া যায়নি।");orderId=o.id;}const {error}=await supabase.from("product_returns").insert({order_id:orderId,product_id:product,quantity:qty,reason,restocked:restock});if(error)return alert("Return সংরক্ষণ হয়নি: "+error.message);if(restock&&product){const p=products.find(x=>String(x.id)===product);if(!p)return alert("Return সংরক্ষিত; Product ID মেলেনি, স্টক যাচাই করুন।");const {error:se}=await supabase.from("products").update({stock:Number(p.stock||0)+qty}).eq("id",product);if(se)return alert("Return সংরক্ষিত, কিন্তু স্টক বাড়েনি: "+se.message);}await loadProducts();await loadReturns();await renderInventoryAndProfit();toast("Return সংরক্ষণ হয়েছে");};
 async function loadReturns(){const el=document.getElementById("returnsList");if(!el)return;const {data,error}=await supabase.from("product_returns").select("id,order_id,product_id,quantity,reason,restocked,created_at").order("created_at",{ascending:false}).limit(100);if(error){el.textContent="Return লোড হয়নি: "+error.message;return;}el.innerHTML=(data||[]).map(r=>`<div style="padding:9px 4px;border-bottom:1px solid #dce8df"><b>Order:</b> ${esc(r.order_id)} · <b>পরিমাণ:</b> ${r.quantity} · <b>স্টকে ফেরত:</b> ${r.restocked?"হ্যাঁ":"না"}<br><small>${esc(r.product_id||"Product ID নেই")} · ${esc(r.reason||"কারণ নেই")} · ${new Date(r.created_at).toLocaleString("bn-BD")}</small></div>`).join("")||"এখনো কোনো Return নেই।";}
 window.saveCourierInfo=async id=>{if(!currentAdmin)return alert("Admin লগইন করুন।");const company=document.getElementById(`courier-company-${id}`).value.trim(),tracking=document.getElementById(`courier-track-${id}`).value.trim();const {error}=await supabase.from("orders").update({courier_company:company||null,tracking_number:tracking||null}).eq("id",id);if(error)return alert("Courier তথ্য সংরক্ষণ হয়নি: "+error.message);toast("Courier তথ্য সংরক্ষণ হয়েছে");};
+window.copyProductField=async(value,label)=>{
+ try{await navigator.clipboard.writeText(String(value));toast(label+" কপি হয়েছে");}
+ catch(e){const input=document.createElement("textarea");input.value=String(value);document.body.appendChild(input);input.select();try{document.execCommand("copy");toast(label+" কপি হয়েছে");}catch(err){prompt(label+" কপি করুন",String(value));}input.remove();}
+};
+window.getProductPublicUrl=id=>window.location.origin+"/?product="+encodeURIComponent(id);
+window.copyProductLink=id=>window.copyProductField(window.getProductPublicUrl(id),"প্রোডাক্ট লিংক");
+window.copyProductId=id=>window.copyProductField(id,"Product ID");
 window.renderAdminList=renderAdminList;
 function renderAdminList(){
  let el=document.getElementById("adminList");if(!el)return;
@@ -144,6 +151,18 @@ function renderAdminList(){
     <div class="price">${money(p.price)}</div>
     <div class="admin-product-meta">${esc(p.category||"অন্যান্য")} · স্টক: ${Number(p.stock??0)} · কেনার দাম: ${money(costByProduct[String(p.id)]?.purchase_price||0)}</div>
      <span class="admin-product-status ${inactive?"inactive":"active"}">${inactive?"Inactive · Public Website-এ নেই":"Active · Public Website-এ আছে"}</span>
+     <div style="margin:10px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#f8fbf8;display:grid;gap:8px">
+      <div style="font-size:13px;font-weight:700;color:var(--green)">Product Code: ROS-${String(p.id).slice(0,8).toUpperCase()}</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+       <input readonly value="${esc(p.id)}" aria-label="Product ID" style="min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;font-size:12px">
+       <button class="btn soft small" type="button" onclick="window.copyProductId('${esc(p.id)}')">ID কপি</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+       <input readonly value="${esc(window.getProductPublicUrl(p.id))}" aria-label="প্রোডাক্টের আলাদা লিংক" style="min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;font-size:12px">
+       <button class="btn soft small" type="button" onclick="window.copyProductLink('${esc(p.id)}')">লিংক কপি</button>
+       <a class="btn gold small" href="${esc(window.getProductPublicUrl(p.id))}" target="_blank" rel="noopener" style="text-decoration:none">পেজ দেখুন</a>
+      </div>
+     </div>
      <div class="admin-edit-grid">
       <input id="edit-name-${p.id}" value="${esc(p.name||"")}" placeholder="পণ্যের নাম"><input id="edit-price-${p.id}" type="number" min="0" value="${Number(p.price||0)}" placeholder="বিক্রির দাম">
       <input id="edit-cost-${p.id}" type="number" min="0" value="${Number(costByProduct[String(p.id)]?.purchase_price||0)}" placeholder="কেনার দাম">
