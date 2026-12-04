@@ -44,6 +44,16 @@ footer{background:var(--dark);color:#e3efe7;padding:38px 0 22px;margin-top:30px}
 .admin-product-actions button{flex:1;min-width:0;padding:9px 8px;font-size:13px}
 @media(max-width:850px){.admin-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:520px){.admin-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-product-card .product-art{height:125px}.admin-product-card .product-body{padding:11px;min-height:175px}.admin-product-card .product h3{font-size:14px}.admin-product-card .product p{font-size:12px}.admin-product-card .price{font-size:17px}.admin-product-actions{flex-direction:column}}
+.admin-product-cover{display:block;width:100%;height:190px;padding:0;border:0;background:linear-gradient(135deg,#e8f5ec,#f7f1df);cursor:pointer;overflow:hidden}
+.admin-product-cover img{width:100%;height:100%;object-fit:contain;display:block}
+.admin-product-summary{padding:13px 14px;display:grid;gap:8px}
+.admin-product-summary h3{margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.admin-product-summary .price{margin:0;font-size:20px}
+.admin-detail-toggle{width:100%;padding:10px 12px;border:1px solid #cfe2d5;border-radius:11px;background:#edf7f0;color:var(--green);font-weight:800}
+.admin-product-details{display:none;padding:13px;border-top:1px solid var(--line);background:#fbfdfb}
+.admin-product-details.open{display:block}
+.admin-product-details .admin-product-meta{line-height:1.8}
+@media(max-width:520px){.admin-product-cover{height:145px}.admin-product-summary{padding:10px}.admin-product-summary h3{font-size:14px}.admin-product-summary .price{font-size:18px}.admin-product-details{padding:10px}}
 .admin-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
 .admin-edit-grid input,.admin-edit-grid textarea,.admin-edit-grid select{min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:9px}
 .admin-edit-grid .wide{grid-column:1/-1}
@@ -132,6 +142,7 @@ window.copyProductField=async(value,label)=>{
 window.getProductPublicUrl=id=>window.location.origin+"/?product="+encodeURIComponent(id);
 window.copyProductLink=id=>window.copyProductField(window.getProductPublicUrl(id),"প্রোডাক্ট লিংক");
 window.copyProductId=id=>window.copyProductField(id,"Product ID");
+window.toggleProductDetails=id=>{const target=document.getElementById('admin-product-details-'+String(id).replace(/[^a-zA-Z0-9_-]/g,''));if(!target)return;const opening=!target.classList.contains('open');document.querySelectorAll('.admin-product-details.open').forEach(el=>{el.classList.remove('open');const b=el.parentElement?.querySelector('.admin-detail-toggle');if(b)b.textContent='বিস্তারিত দেখুন ＋';});if(opening){target.classList.add('open');const b=target.parentElement?.querySelector('.admin-detail-toggle');if(b)b.textContent='বিস্তারিত বন্ধ করুন −';}};
 window.renderAdminList=renderAdminList;
 function renderAdminList(){
  let el=document.getElementById("adminList");if(!el)return;
@@ -142,40 +153,29 @@ function renderAdminList(){
  el.className="admin-list admin-product-grid";
  el.innerHTML=list.map(p=>{
   let inactive=p.active!==true;
-  let image=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain">`:`<span aria-label="পণ্যের ছবি নেই">🛍️</span>`;
+  let image=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:`<span aria-label="পণ্যের ছবি নেই">🛍️</span>`;
+  let detailId="admin-product-details-"+String(p.id).replace(/[^a-zA-Z0-9_-]/g,"");
   return `<article class="product admin-product-card">
-   <div class="product-art">${image}</div>
-   <div class="product-body">
-    <h3>${esc(p.name||"নাম নেই")}</h3>
-    <p>${esc(p.description||p.category||"আপনার পছন্দের পণ্য")}</p>
-    <div class="price">${money(p.price)}</div>
+   <button class="admin-product-cover" type="button" onclick="window.toggleProductDetails(&quot;${esc(p.id)}&quot;)" aria-label="${esc(p.name||"পণ্য")} বিস্তারিত খুলুন">${image}</button>
+   <div class="admin-product-summary"><h3>${esc(p.name||"নাম নেই")}</h3><div class="price">${money(p.price)}</div><button class="admin-detail-toggle" type="button" onclick="window.toggleProductDetails(&quot;${esc(p.id)}&quot;)">বিস্তারিত দেখুন ＋</button></div>
+   <div class="admin-product-details" id="${detailId}">
     <div class="admin-product-meta">${esc(p.category||"অন্যান্য")} · স্টক: ${Number(p.stock??0)} · কেনার দাম: ${money(costByProduct[String(p.id)]?.purchase_price||0)}</div>
-     <span class="admin-product-status ${inactive?"inactive":"active"}">${inactive?"Inactive · Public Website-এ নেই":"Active · Public Website-এ আছে"}</span>
-     <div style="margin:10px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#f8fbf8;display:grid;gap:8px">
-      <div style="font-size:13px;font-weight:700;color:var(--green)">Product Code: ROS-${String(p.id).slice(0,8).toUpperCase()}</div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-       <input readonly value="${esc(p.id)}" aria-label="Product ID" style="min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;font-size:12px">
-       <button class="btn soft small" type="button" onclick="window.copyProductId('${esc(p.id)}')">ID কপি</button>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-       <input readonly value="${esc(window.getProductPublicUrl(p.id))}" aria-label="প্রোডাক্টের আলাদা লিংক" style="min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;font-size:12px">
-       <button class="btn soft small" type="button" onclick="window.copyProductLink('${esc(p.id)}')">লিংক কপি</button>
-       <a class="btn gold small" href="${esc(window.getProductPublicUrl(p.id))}" target="_blank" rel="noopener" style="text-decoration:none">পেজ দেখুন</a>
-      </div>
-     </div>
-     <div class="admin-edit-grid">
-      <input id="edit-name-${p.id}" value="${esc(p.name||"")}" placeholder="পণ্যের নাম"><input id="edit-price-${p.id}" type="number" min="0" value="${Number(p.price||0)}" placeholder="বিক্রির দাম">
-      <input id="edit-cost-${p.id}" type="number" min="0" value="${Number(costByProduct[String(p.id)]?.purchase_price||0)}" placeholder="কেনার দাম">
-      <input id="edit-stock-${p.id}" type="number" min="0" value="${Number(p.stock||0)}" placeholder="স্টক">
-      <input id="edit-low-${p.id}" type="number" min="0" value="${Number(costByProduct[String(p.id)]?.low_stock_threshold??5)}" placeholder="Low stock সীমা">
-      <input id="edit-category-${p.id}" value="${esc(p.category||"")}" placeholder="ক্যাটাগরি">
-      <textarea class="wide" id="edit-desc-${p.id}" placeholder="বিবরণ">${esc(p.description||"")}</textarea>
-      <input class="wide" id="edit-image-${p.id}" value="${esc(p.image_url||"")}" placeholder="ছবির URL">
-      <select id="edit-active-${p.id}"><option value="true" ${!inactive?"selected":""}>Active — ওয়েবসাইটে দেখাবে</option><option value="false" ${inactive?"selected":""}>Inactive — লুকানো থাকবে</option></select>
-     </div>
-     <div class="admin-product-actions"><button class="btn primary" type="button" onclick="window.saveProductEdit('${p.id}')">তথ্য Update করুন</button><button class="btn light" type="button" onclick="window.deleteProduct('${p.id}')">পণ্য মুছুন</button></div>
-   </div>
-  </article>`;
+    <span class="admin-product-status ${inactive?"inactive":"active"}">${inactive?"Inactive · Public Website-এ নেই":"Active · Public Website-এ আছে"}</span>
+    <div style="margin:10px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#f8fbf8;display:grid;gap:8px">
+     <div style="font-size:13px;font-weight:700;color:var(--green)">Product Code: ROS-${String(p.id).slice(0,8).toUpperCase()}</div>
+     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input readonly value="${esc(p.id)}" aria-label="Product ID" style="min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;font-size:12px"><button class="btn soft small" type="button" onclick="window.copyProductId(&quot;${esc(p.id)}&quot;)">ID কপি</button></div>
+     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input readonly value="${esc(window.getProductPublicUrl(p.id))}" aria-label="প্রোডাক্টের আলাদা লিংক" style="min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;font-size:12px"><button class="btn soft small" type="button" onclick="window.copyProductLink(&quot;${esc(p.id)}&quot;)">লিংক কপি</button><a class="btn gold small" href="${esc(window.getProductPublicUrl(p.id))}" target="_blank" rel="noopener" style="text-decoration:none">পেজ দেখুন</a></div>
+    </div>
+    <div style="padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere"><b>সম্পূর্ণ বিবরণ:</b><br>${esc(p.description||"কোনো বিবরণ দেওয়া হয়নি।")}</div>
+    <div class="admin-edit-grid">
+     <input id="edit-name-${p.id}" value="${esc(p.name||"")}" placeholder="পণ্যের নাম"><input id="edit-price-${p.id}" type="number" min="0" value="${Number(p.price||0)}" placeholder="বিক্রির দাম">
+     <input id="edit-cost-${p.id}" type="number" min="0" value="${Number(costByProduct[String(p.id)]?.purchase_price||0)}" placeholder="কেনার দাম"><input id="edit-stock-${p.id}" type="number" min="0" value="${Number(p.stock||0)}" placeholder="স্টক">
+     <input id="edit-low-${p.id}" type="number" min="0" value="${Number(costByProduct[String(p.id)]?.low_stock_threshold??5)}" placeholder="Low stock সীমা"><input id="edit-category-${p.id}" value="${esc(p.category||"")}" placeholder="ক্যাটাগরি">
+     <textarea class="wide" id="edit-desc-${p.id}" placeholder="বিবরণ">${esc(p.description||"")}</textarea><input class="wide" id="edit-image-${p.id}" value="${esc(p.image_url||"")}" placeholder="ছবির URL">
+     <select id="edit-active-${p.id}"><option value="true" ${!inactive?"selected":""}>Active — ওয়েবসাইটে দেখাবে</option><option value="false" ${inactive?"selected":""}>Inactive — লুকানো থাকবে</option></select>
+    </div>
+    <div class="admin-product-actions"><button class="btn primary" type="button" onclick="window.saveProductEdit(&quot;${esc(p.id)}&quot;)">তথ্য Update করুন</button><button class="btn light" type="button" onclick="window.deleteProduct(&quot;${esc(p.id)}&quot;)">পণ্য মুছুন</button></div>
+   </div></article>`;
  }).join("")||'<div class="empty" style="grid-column:1/-1">এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি।</div>';
 }
 window.deleteProduct=async id=>{if(!currentAdmin||!confirm("পণ্যটি মুছে ফেলবেন?"))return;let {error}=await supabase.from("products").delete().eq("id",id);if(error)return alert("মুছতে সমস্যা: "+error.message);await loadProducts();toast("পণ্য মুছে ফেলা হয়েছে")};
