@@ -23,6 +23,7 @@
   const choose = (bn,en) => lang === "en" ? (en || bn || "") : (bn || en || "");
   window.rosProductName = p => choose(p?.name_bn || p?.name, p?.name_en || p?.name);
   window.rosProductDescription = p => choose(p?.description_bn || p?.description, p?.description_en || p?.description);
+  window.rosProductCategory = p => choose(p?.category_bn || p?.category, p?.category_en || p?.category);
   window.rosLanguage = () => lang;
   function translateText(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
