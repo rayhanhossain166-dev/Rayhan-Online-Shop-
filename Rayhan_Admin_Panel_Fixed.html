@@ -44,11 +44,11 @@
   <div class="modalhead"><h2 id="productModalTitle">নতুন পণ্য যোগ করুন</h2><button class="close" data-close="productOverlay">×</button></div>
   <form id="productForm">
     <input type="hidden" name="id">
-    <div class="field"><label>পণ্যের নাম *</label><input name="name" required maxlength="140"></div>
+    <div class="field"><label>পণ্যের নাম (বাংলা) *</label><input name="name" required maxlength="140"></div><div class="field"><label>Product name (English)</label><input name="name_en" maxlength="140"></div>
     <div class="formgrid"><div class="field"><label>দাম (৳) *</label><input name="price" type="number" min="0" step=".01" required></div><div class="field"><label>স্টক</label><input name="stock" type="number" min="0" step="1" value="0"></div></div>
     <div class="formgrid"><div class="field"><label>ক্যাটাগরি</label><input name="category" maxlength="80"></div><div class="field"><label>পণ্যের ছবি</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
     <div class="field"><label>ছবির URL (ঐচ্ছিক)</label><input name="image_url" type="url" placeholder="https://..."></div>
-    <div class="field"><label>বিবরণ</label><textarea name="description" maxlength="1000"></textarea></div>
+    <div class="field"><label>বিবরণ (বাংলা)</label><textarea name="description" maxlength="1000"></textarea></div><div class="field"><label>Description (English)</label><textarea name="description_en" maxlength="1000"></textarea></div>
     <div id="productMessage"></div><button class="btn primary" style="width:100%">সংরক্ষণ করুন</button>
   </form>
 </div></div>
@@ -124,7 +124,7 @@
     draw("");$("productSearch").oninput=e=>draw(e.target.value);$("addProduct").onclick=()=>openProduct();
   }
   function openProduct(p=null){
-    const f=$("productForm");f.reset();f.elements.id.value=p?.id||"";f.elements.name.value=p?.name||"";f.elements.price.value=p?.price??"";f.elements.stock.value=p?.stock??0;f.elements.category.value=p?.category||"";f.elements.image_url.value=p?.image_url||"";f.elements.description.value=p?.description||"";
+    const f=$("productForm");f.reset();f.elements.id.value=p?.id||"";f.elements.name.value=p?.name_bn||p?.name||"";f.elements.name_en.value=p?.name_en||"";f.elements.price.value=p?.price??"";f.elements.stock.value=p?.stock??0;f.elements.category.value=p?.category||"";f.elements.image_url.value=p?.image_url||"";f.elements.description.value=p?.description_bn||p?.description||"";f.elements.description_en.value=p?.description_en||"";
     $("productModalTitle").textContent=p?"পণ্য সম্পাদনা":"নতুন পণ্য যোগ করুন";message($("productMessage"),"");showOverlay("productOverlay");
   }
   async function deleteProduct(id){
@@ -142,7 +142,7 @@
       if(uploadError){message($("productMessage"),uploadError.message,"error");btn.disabled=false;btn.textContent="সংরক্ষণ করুন";return}
       image_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
-    const payload={name:String(fd.get("name")).trim(),price:Number(fd.get("price")),stock:Number(fd.get("stock")||0),category:String(fd.get("category")||"").trim(),description:String(fd.get("description")||"").trim(),image_url,active:true};
+    const name_bn=String(fd.get("name")).trim(),name_en=String(fd.get("name_en")||"").trim(),description_bn=String(fd.get("description")||"").trim(),description_en=String(fd.get("description_en")||"").trim();const payload={name:name_bn,name_bn,name_en:name_en||null,description:description_bn,description_bn,description_en:description_en||null,price:Number(fd.get("price")),stock:Number(fd.get("stock")||0),category:String(fd.get("category")||"").trim(),description:String(fd.get("description")||"").trim(),image_url,active:true};
     const result=id?await db.from(PRODUCTS).update(payload).eq("id",id):await db.from(PRODUCTS).insert(payload);
     btn.disabled=false;btn.textContent="সংরক্ষণ করুন";
     if(result.error){message($("productMessage"),result.error.message,"error");return}
@@ -165,5 +165,6 @@
   init();
 })();
 </script>
+<script src="/language.js" defer></script>
 </body>
 </html>
