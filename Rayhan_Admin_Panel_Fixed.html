@@ -44,11 +44,11 @@
   <div class="modalhead"><h2 id="productModalTitle">নতুন পণ্য যোগ করুন</h2><button class="close" data-close="productOverlay">×</button></div>
   <form id="productForm">
     <input type="hidden" name="id">
-    <div class="field"><label>পণ্যের নাম *</label><input name="name" required maxlength="140"></div>
+    <div class="field"><label>পণ্যের নাম (বাংলা) *</label><input name="name" required maxlength="140"></div><div class="field"><label>Product name (English)</label><input name="name_en" maxlength="140"></div>
     <div class="formgrid"><div class="field"><label>দাম (৳) *</label><input name="price" type="number" min="0" step=".01" required></div><div class="field"><label>স্টক</label><input name="stock" type="number" min="0" step="1" value="0"></div></div>
-    <div class="formgrid"><div class="field"><label>ক্যাটাগরি</label><input name="category" maxlength="80"></div><div class="field"><label>পণ্যের ছবি</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
+    <div class="formgrid"><div class="field"><label>ক্যাটাগরি (বাংলা)</label><input name="category" maxlength="80"></div><div class="field"><label>Category (English)</label><input name="category_en" maxlength="80"></div><div class="field"><label>পণ্যের ছবি</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
     <div class="field"><label>ছবির URL (ঐচ্ছিক)</label><input name="image_url" type="url" placeholder="https://..."></div>
-    <div class="field"><label>বিবরণ</label><textarea name="description" maxlength="1000"></textarea></div>
+    <div class="field"><label>বিবরণ (বাংলা)</label><textarea name="description" maxlength="1000"></textarea></div><div class="field"><label>Description (English)</label><textarea name="description_en" maxlength="1000"></textarea></div>
     <div id="productMessage"></div><button class="btn primary" style="width:100%">সংরক্ষণ করুন</button>
   </form>
 </div></div>
@@ -118,13 +118,13 @@
     if(error){c.innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
     productsCache=data||[];
     c.innerHTML=`<section class="panel"><div class="panel-head"><h2>আপনার পণ্যসমূহ</h2><div class="actions"><input class="search" id="productSearch" placeholder="পণ্যের নাম খুঁজুন"><button class="btn primary" id="addProduct">+ নতুন পণ্য</button></div></div><div class="table-wrap"><table><thead><tr><th>পণ্য</th><th>ক্যাটাগরি</th><th>দাম</th><th>স্টক</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody id="productRows"></tbody></table></div></section>`;
-    const draw=term=>{const list=productsCache.filter(p=>p.name.toLowerCase().includes(term.toLowerCase()));$("productRows").innerHTML=list.length?list.map(p=>`<tr><td>${p.image_url?`<img class="product-thumb" src="${esc(p.image_url)}" alt="">`:""}${esc(p.name)}</td><td>${esc(p.category||"—")}</td><td>${money(p.price)}</td><td>${p.stock??0}</td><td><span class="tag">${p.active?"সক্রিয়":"লুকানো"}</span></td><td><div class="actions"><button class="btn soft small" data-edit="${p.id}">এডিট</button><button class="btn danger small" data-delete="${p.id}">ডিলিট</button></div></td></tr>`).join(""):'<tr><td colspan="6" class="empty">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
+    const draw=term=>{const list=productsCache.filter(p=>p.name.toLowerCase().includes(term.toLowerCase()));$("productRows").innerHTML=list.length?list.map(p=>`<tr><td>${p.image_url?`<img class="product-thumb" src="${esc(p.image_url)}" alt="">`:""}${esc(window.rosProductName?window.rosProductName(p):(p.name||""))}</td><td>${esc(window.rosProductCategory?window.rosProductCategory(p):(p.category||"—"))}</td><td>${money(p.price)}</td><td>${p.stock??0}</td><td><span class="tag">${p.active?"সক্রিয়":"লুকানো"}</span></td><td><div class="actions"><button class="btn soft small" data-edit="${p.id}">এডিট</button><button class="btn danger small" data-delete="${p.id}">ডিলিট</button></div></td></tr>`).join(""):'<tr><td colspan="6" class="empty">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
       c.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openProduct(productsCache.find(p=>p.id===b.dataset.edit)));
       c.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete));};
     draw("");$("productSearch").oninput=e=>draw(e.target.value);$("addProduct").onclick=()=>openProduct();
   }
   function openProduct(p=null){
-    const f=$("productForm");f.reset();f.elements.id.value=p?.id||"";f.elements.name.value=p?.name||"";f.elements.price.value=p?.price??"";f.elements.stock.value=p?.stock??0;f.elements.category.value=p?.category||"";f.elements.image_url.value=p?.image_url||"";f.elements.description.value=p?.description||"";
+    const f=$("productForm");f.reset();f.elements.id.value=p?.id||"";f.elements.name.value=p?.name_bn||p?.name||"";f.elements.name_en.value=p?.name_en||"";f.elements.price.value=p?.price??"";f.elements.stock.value=p?.stock??0;f.elements.category.value=p?.category_bn||p?.category||"";f.elements.image_url.value=p?.image_url||"";f.elements.description.value=p?.description_bn||p?.description||"";f.elements.description_en.value=p?.description_en||"";
     $("productModalTitle").textContent=p?"পণ্য সম্পাদনা":"নতুন পণ্য যোগ করুন";message($("productMessage"),"");showOverlay("productOverlay");
   }
   async function deleteProduct(id){
@@ -142,7 +142,7 @@
       if(uploadError){message($("productMessage"),uploadError.message,"error");btn.disabled=false;btn.textContent="সংরক্ষণ করুন";return}
       image_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
-    const payload={name:String(fd.get("name")).trim(),price:Number(fd.get("price")),stock:Number(fd.get("stock")||0),category:String(fd.get("category")||"").trim(),description:String(fd.get("description")||"").trim(),image_url,active:true};
+    const name_bn=String(fd.get("name")).trim(),name_en=String(fd.get("name_en")||"").trim(),description_bn=String(fd.get("description")||"").trim(),description_en=String(fd.get("description_en")||"").trim();const category_bn=String(fd.get("category")||"").trim(),category_en=String(fd.get("category_en")||"").trim();const payload={name:name_bn,name_bn,name_en:name_en||null,description:description_bn,description_bn,description_en:description_en||null,category:category_bn,category_bn,category_en:category_en||null,price:Number(fd.get("price")),stock:Number(fd.get("stock")||0),category:String(fd.get("category")||"").trim(),description:String(fd.get("description")||"").trim(),image_url,active:true};
     const result=id?await db.from(PRODUCTS).update(payload).eq("id",id):await db.from(PRODUCTS).insert(payload);
     btn.disabled=false;btn.textContent="সংরক্ষণ করুন";
     if(result.error){message($("productMessage"),result.error.message,"error");return}
@@ -157,6 +157,7 @@
       c.querySelectorAll("[data-status]").forEach(sel=>sel.onchange=async()=>{sel.disabled=true;const {error}=await db.from(ORDERS).update({status:sel.value}).eq("id",sel.dataset.status);sel.disabled=false;if(error){alert("স্ট্যাটাস আপডেট হয়নি: "+error.message);orderPage()}});};
     draw("");$("orderSearch").oninput=e=>draw(e.target.value);
   }
+  document.addEventListener("ros-language-change",()=>{if(admin)renderPage();});
   async function init(){
     if(!db){message($("loginMessage"),"এই HTML ফাইলে Supabase Project URL এবং Publishable key বসানো হয়নি।","error");return}
     const {data:{session}}=await db.auth.getSession();
@@ -165,5 +166,6 @@
   init();
 })();
 </script>
+<script src="/language.js" defer></script>
 </body>
 </html>
