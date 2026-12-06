@@ -1,0 +1,64 @@
+/* Rayhan Online Shop bilingual UI. Existing product values remain the fallback. */
+(() => {
+  const KEY = "ros_language";
+  const translations = {
+    "⌂ হোম":"⌂ Home","🛏 বেডশিট":"🛏 Bed Sheets","👗 লেডিস ড্রেস":"👗 Ladies' Dresses","★ অফারসমূহ":"★ Offers","আমাদের সম্পর্কে":"About Us","☎ যোগাযোগ":"☎ Contact",
+    "🛒 কার্ট":"🛒 Cart","কার্ট":"Cart","এখনই কিনুন":"Shop Now","এখনই অর্ডার করুন":"Order Now","জনপ্রিয় পণ্যসমূহ":"Popular Products","বেডশিট ও লেডিস ড্রেসের পছন্দের কালেকশন":"Our Bed Sheet & Ladies' Dress Collection",
+    "পণ্যের নাম লিখে খুঁজুন...":"Search products...","পণ্য খুঁজুন...":"Search products...","বেডশিট কালেকশন":"Bed Sheet Collection","লেডিস ড্রেস কালেকশন":"Ladies' Dress Collection",
+    "আপনার পছন্দের সুন্দর ও স্টাইলিশ ড্রেস দেখুন":"Explore beautiful and stylish dresses","পছন্দের বেডশিট কালেকশন দেখুন":"Explore our bed sheet collection","আরও পণ্য দেখুন":"More Products","পণ্যের বিবরণ ও অর্ডার":"Product details & order",
+    "কার্টে যোগ":"Add to Cart","অর্ডার করুন":"Order Now","আপনার শপিং কার্ট":"Your Shopping Cart","বন্ধ":"Close","আপনার কার্ট এখন খালি।":"Your cart is empty.",
+    "সর্বমোট:":"Total:","আপনার নাম":"Your Name","নাম লিখুন":"Enter your name","মোবাইল নম্বর":"Mobile Number","জেলা":"District","ডেলিভারি ঠিকানা":"Delivery Address","সম্পূর্ণ ঠিকানা":"Full address",
+    "পেমেন্ট পদ্ধতি":"Payment Method","অর্ডার কনফার্ম করুন":"Confirm Order","পণ্য পেয়ে টাকা দিন":"Pay on delivery","পাসওয়ার্ড":"Password","পাসওয়ার্ড":"Password",
+    "লগইন করুন":"Log In","লগআউট":"Log Out","নতুন পণ্য যোগ করুন":"Add New Product","পণ্য যোগ করুন":"Add Product","গ্রাহকের অর্ডার":"Customer Orders","পণ্যসমূহ":"Products",
+    "আমাদের পণ্যসমূহ":"Our Products","আপনার পছন্দের পণ্যটি খুঁজে নিন":"Find the product you love","আমাদের সম্পর্কে":"About Us","সারা বাংলাদেশে ডেলিভারি":"Delivery across Bangladesh",
+    "নিরাপদ পেমেন্ট":"Secure Payment","24/7 কাস্টমার সাপোর্ট":"24/7 Customer Support","অর্ডার সহায়তা":"Order Support","দ্রুত লিংক":"Quick Links",
+    "পণ্য লোড হচ্ছে...":"Loading products...","পণ্য লোড হচ্ছে…":"Loading products…","এখনো কোনো পণ্য নেই।":"No products yet.","পণ্যটি খুঁজে পাওয়া যায়নি":"Product not found",
+    "বিস্তারিত দেখুন →":"View Details →","ছবি জুম করতে + / − চাপুন":"Press + / − to zoom","প্রোডাক্টের ছবি":"Product image","পণ্যের নাম":"Product name","দাম (৳)":"Price (৳)",
+    "ক্যাটাগরি":"Category","স্টক সংখ্যা":"Stock quantity","সংক্ষিপ্ত বিবরণ":"Short description","ছবির URL (ঐচ্ছিক)":"Image URL (optional)",
+    "অ্যাডমিন ইমেইল":"Admin Email","ড্যাশবোর্ড":"Dashboard","পণ্য পরিচালনা":"Manage Products","অর্ডার পরিচালনা":"Manage Orders","সংরক্ষণ করুন":"Save",
+    "পণ্য সম্পাদনা":"Edit Product","সক্রিয়":"Active","লুকানো":"Hidden","এডিট":"Edit","ডিলিট":"Delete","সব অর্ডার দেখুন":"View all orders"
+  };
+  const reverse = Object.fromEntries(Object.entries(translations).map(([bn,en]) => [en,bn]));
+  let lang = localStorage.getItem(KEY) === "en" ? "en" : "bn";
+  const choose = (bn,en) => lang === "en" ? (en || bn || "") : (bn || en || "");
+  window.rosProductName = p => choose(p?.name_bn || p?.name, p?.name_en || p?.name);
+  window.rosProductDescription = p => choose(p?.description_bn || p?.description, p?.description_en || p?.description);
+  window.rosLanguage = () => lang;
+  function translateText(node) {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    const translated = lang === "en" ? translations[trimmed] : reverse[trimmed];
+    if (translated) node.nodeValue = raw.replace(trimmed, translated);
+  }
+  function apply(root=document.body) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node; while ((node = walker.nextNode())) translateText(node);
+    root.querySelectorAll?.("input[placeholder],textarea[placeholder],button[aria-label],img[alt],label").forEach(el => {
+      const attr = el.hasAttribute("placeholder") ? "placeholder" : el.hasAttribute("aria-label") ? "aria-label" : el.hasAttribute("alt") ? "alt" : null;
+      if (attr) { const v=el.getAttribute(attr); const t=lang==="en"?translations[v]:reverse[v]; if(t) el.setAttribute(attr,t); }
+    });
+  }
+  function setLanguage(next) {
+    lang = next === "en" ? "en" : "bn"; localStorage.setItem(KEY,lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-ros-language]").forEach(b => { b.textContent = lang==="en" ? "বাংলা" : "English"; b.setAttribute("aria-label", lang==="en" ? "Switch to Bengali" : "Switch to English"); });
+    apply();
+    document.dispatchEvent(new CustomEvent("ros-language-change",{detail:{language:lang}}));
+  }
+  window.rosSetLanguage = setLanguage;
+  function addSwitcher() {
+    if (document.querySelector("[data-ros-language]")) return;
+    const button=document.createElement("button");
+    button.type="button"; button.dataset.rosLanguage="1"; button.className="btn light";
+    button.style.cssText="padding:8px 12px;border-radius:9px;font-weight:700;white-space:nowrap";
+    button.addEventListener("click",()=>setLanguage(lang==="bn"?"en":"bn"));
+    const host=document.querySelector("header .actions, .topbar .userline, .topbar");
+    if(host) host.appendChild(button);
+    setLanguage(lang);
+  }
+  const observer = new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => { if(n.nodeType===Node.TEXT_NODE)translateText(n); else if(n.nodeType===Node.ELEMENT_NODE)apply(n); })));
+  document.addEventListener("DOMContentLoaded",()=>{addSwitcher();apply();observer.observe(document.body,{childList:true,subtree:true});});
+  if(document.readyState!=="loading"){addSwitcher();apply();observer.observe(document.body,{childList:true,subtree:true});}
+})();
