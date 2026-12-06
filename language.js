@@ -16,7 +16,16 @@
     "বিস্তারিত দেখুন →":"View Details →","ছবি জুম করতে + / − চাপুন":"Press + / − to zoom","প্রোডাক্টের ছবি":"Product image","পণ্যের নাম":"Product name","দাম (৳)":"Price (৳)",
     "ক্যাটাগরি":"Category","স্টক সংখ্যা":"Stock quantity","সংক্ষিপ্ত বিবরণ":"Short description","ছবির URL (ঐচ্ছিক)":"Image URL (optional)",
     "অ্যাডমিন ইমেইল":"Admin Email","ড্যাশবোর্ড":"Dashboard","পণ্য পরিচালনা":"Manage Products","অর্ডার পরিচালনা":"Manage Orders","সংরক্ষণ করুন":"Save",
-    "পণ্য সম্পাদনা":"Edit Product","সক্রিয়":"Active","লুকানো":"Hidden","এডিট":"Edit","ডিলিট":"Delete","সব অর্ডার দেখুন":"View all orders"
+    "পণ্য সম্পাদনা":"Edit Product","সক্রিয়":"Active","লুকানো":"Hidden","এডিট":"Edit","ডিলিট":"Delete","সব অর্ডার দেখুন":"View all orders","স্টক:":"Stock:","পাওয়া যাচ্ছে":"Available","স্টক সীমিত / নিশ্চিত করুন":"Limited stock / confirm",
+    "আপনার পছন্দের আরও কালেকশন":"More collections you may like","নিচের পণ্যগুলো থেকে অন্য পণ্য বেছে নিন":"Choose another product below",
+    "পণ্যটি পাওয়া যায়নি অথবা বর্তমানে সক্রিয় নেই।":"Product not found or currently unavailable.",
+    "পণ্যের নাম (বাংলা)":"Product name (Bengali)","ক্যাটাগরি (বাংলা)":"Category (Bengali)","বিবরণ (বাংলা)":"Description (Bengali)",
+    "সম্পূর্ণ বিবরণ:":"Full description:","বিস্তারিত দেখুন ＋":"View details ＋","বিস্তারিত বন্ধ করুন −":"Close details −",
+    "অর্ডার কনফার্ম হয়েছে!":"Order confirmed!","আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে।":"Your order has been received successfully.",
+    "অর্ডারের এই আইডিটি সংরক্ষণ করুন।":"Please save this order ID.","ঠিক আছে":"OK","কার্টে যোগ হয়েছে":"Added to cart",
+    "পেমেন্ট নির্দেশনা":"Payment instructions","প্রথমে কার্টে পণ্য যোগ করুন।":"Add a product to your cart first.",
+    "নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।":"Please enter your name, mobile number and address.",
+    "bKash/Nagad Transaction ID লিখুন।":"Enter the bKash/Nagad transaction ID."
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([bn,en]) => [en,bn]));
   let lang = localStorage.getItem(KEY) === "en" ? "en" : "bn";
@@ -30,8 +39,11 @@
     const raw = node.nodeValue;
     const trimmed = raw.trim();
     if (!trimmed) return;
-    const translated = lang === "en" ? translations[trimmed] : reverse[trimmed];
-    if (translated) node.nodeValue = raw.replace(trimmed, translated);
+    const dictionary = lang === "en" ? translations : reverse;
+    let translatedText = raw;
+    const entries = Object.entries(dictionary).sort((a,b) => b[0].length - a[0].length);
+    for (const [from,to] of entries) { if (translatedText.includes(from)) translatedText = translatedText.split(from).join(to); }
+    if (translatedText !== raw) node.nodeValue = translatedText;
   }
   function apply(root=document.body) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
