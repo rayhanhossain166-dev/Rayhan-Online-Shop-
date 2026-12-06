@@ -67,7 +67,8 @@
     button.type="button"; button.dataset.rosLanguage="1"; button.className="btn light";
     button.style.cssText="padding:8px 12px;border-radius:9px;font-weight:700;white-space:nowrap";
     button.addEventListener("click",()=>setLanguage(lang==="bn"?"en":"bn"));
-    const host=document.querySelector("header .actions, .topbar .userline, .topbar");
+    const hosts=[...document.querySelectorAll("header .actions, #adminPanel .modal-head, .admin .modal-head, .topbar .userline, .topbar")];
+    const host=hosts.find(el=>el.getClientRects().length>0);
     if(host) host.appendChild(button);
     setLanguage(lang);
   }
