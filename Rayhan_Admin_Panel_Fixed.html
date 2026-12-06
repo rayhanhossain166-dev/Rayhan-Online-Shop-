@@ -118,7 +118,7 @@
     if(error){c.innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
     productsCache=data||[];
     c.innerHTML=`<section class="panel"><div class="panel-head"><h2>আপনার পণ্যসমূহ</h2><div class="actions"><input class="search" id="productSearch" placeholder="পণ্যের নাম খুঁজুন"><button class="btn primary" id="addProduct">+ নতুন পণ্য</button></div></div><div class="table-wrap"><table><thead><tr><th>পণ্য</th><th>ক্যাটাগরি</th><th>দাম</th><th>স্টক</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody id="productRows"></tbody></table></div></section>`;
-    const draw=term=>{const list=productsCache.filter(p=>p.name.toLowerCase().includes(term.toLowerCase()));$("productRows").innerHTML=list.length?list.map(p=>`<tr><td>${p.image_url?`<img class="product-thumb" src="${esc(p.image_url)}" alt="">`:""}${esc(p.name)}</td><td>${esc(p.category||"—")}</td><td>${money(p.price)}</td><td>${p.stock??0}</td><td><span class="tag">${p.active?"সক্রিয়":"লুকানো"}</span></td><td><div class="actions"><button class="btn soft small" data-edit="${p.id}">এডিট</button><button class="btn danger small" data-delete="${p.id}">ডিলিট</button></div></td></tr>`).join(""):'<tr><td colspan="6" class="empty">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
+    const draw=term=>{const list=productsCache.filter(p=>p.name.toLowerCase().includes(term.toLowerCase()));$("productRows").innerHTML=list.length?list.map(p=>`<tr><td>${p.image_url?`<img class="product-thumb" src="${esc(p.image_url)}" alt="">`:""}${esc(window.rosProductName?window.rosProductName(p):(p.name||""))}</td><td>${esc(window.rosProductCategory?window.rosProductCategory(p):(p.category||"—"))}</td><td>${money(p.price)}</td><td>${p.stock??0}</td><td><span class="tag">${p.active?"সক্রিয়":"লুকানো"}</span></td><td><div class="actions"><button class="btn soft small" data-edit="${p.id}">এডিট</button><button class="btn danger small" data-delete="${p.id}">ডিলিট</button></div></td></tr>`).join(""):'<tr><td colspan="6" class="empty">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
       c.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openProduct(productsCache.find(p=>p.id===b.dataset.edit)));
       c.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete));};
     draw("");$("productSearch").oninput=e=>draw(e.target.value);$("addProduct").onclick=()=>openProduct();
@@ -157,6 +157,7 @@
       c.querySelectorAll("[data-status]").forEach(sel=>sel.onchange=async()=>{sel.disabled=true;const {error}=await db.from(ORDERS).update({status:sel.value}).eq("id",sel.dataset.status);sel.disabled=false;if(error){alert("স্ট্যাটাস আপডেট হয়নি: "+error.message);orderPage()}});};
     draw("");$("orderSearch").oninput=e=>draw(e.target.value);
   }
+  document.addEventListener("ros-language-change",()=>{if(admin)renderPage();});
   async function init(){
     if(!db){message($("loginMessage"),"এই HTML ফাইলে Supabase Project URL এবং Publishable key বসানো হয়নি।","error");return}
     const {data:{session}}=await db.auth.getSession();
