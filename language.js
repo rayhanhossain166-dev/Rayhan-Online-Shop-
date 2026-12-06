@@ -65,9 +65,9 @@
     if (document.querySelector("[data-ros-language]")) return;
     const button=document.createElement("button");
     button.type="button"; button.dataset.rosLanguage="1"; button.className="btn light";
-    button.style.cssText="padding:8px 12px;border-radius:9px;font-weight:700;white-space:nowrap";
+    button.style.cssText="padding:8px 12px;border-radius:9px;font-weight:700;white-space:nowrap;background:var(--mint,#e8f3eb);color:var(--green,#145c39);border:0";
     button.addEventListener("click",()=>setLanguage(lang==="bn"?"en":"bn"));
-    const hosts=[...document.querySelectorAll("header .actions, #adminPanel .modal-head, .admin .modal-head, .topbar .userline, .topbar")];
+    const hosts=[...document.querySelectorAll("header .actions, #adminPanel .modal-head, .admin .modal-head, #loginScreen .login-card, .topbar .userline, .topbar")];
     const host=hosts.find(el=>el.getClientRects().length>0);
     if(host) host.appendChild(button);
     setLanguage(lang);
