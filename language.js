@@ -35,7 +35,8 @@
     "Rayhan Online Shop সম্পর্কে":"About Rayhan Online Shop",
     "সহজ, স্বচ্ছ ও স্বাচ্ছন্দ্যময় অনলাইন কেনাকাটার অভিজ্ঞতা দেওয়াই আমাদের লক্ষ্য।":"Our goal is to provide a simple, transparent and convenient online shopping experience.",
     "পেমেন্ট: ক্যাশ অন ডেলিভারি। আপনার প্রয়োজনীয় পণ্য কেনাকাটার সহজ অনলাইন ঠিকানা।":"Payment: Cash on Delivery. Your easy destination for everyday shopping.",
-    "হোম":"Home","অর্ডার করার সময় আপনার সঠিক মোবাইল নম্বর ও ঠিকানা দিন।":"Please enter your correct mobile number and address when ordering."
+    "হোম":"Home","অর্ডার করার সময় আপনার সঠিক মোবাইল নম্বর ও ঠিকানা দিন।":"Please enter your correct mobile number and address when ordering.",
+    "যোগাযোগের তথ্য":"Contact Information","ফোন:":"Phone:","ইমেইল:":"Email:","ঠিকানা:":"Address:"
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([bn,en]) => [en,bn]));
   let lang = localStorage.getItem(KEY) === "en" ? "en" : "bn";
