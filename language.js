@@ -25,7 +25,17 @@
     "অর্ডারের এই আইডিটি সংরক্ষণ করুন।":"Please save this order ID.","ঠিক আছে":"OK","কার্টে যোগ হয়েছে":"Added to cart",
     "পেমেন্ট নির্দেশনা":"Payment instructions","প্রথমে কার্টে পণ্য যোগ করুন।":"Add a product to your cart first.",
     "নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।":"Please enter your name, mobile number and address.",
-    "bKash/Nagad Transaction ID লিখুন।":"Enter the bKash/Nagad transaction ID."
+    "bKash/Nagad Transaction ID লিখুন।":"Enter the bKash/Nagad transaction ID.",
+    "সুন্দর ঘর,":"A beautiful home,","সুন্দর জীবন":"A beautiful life",
+    "প্রিমিয়াম বেডশিট ও স্টাইলিশ লেডিস ড্রেস এখন আরও সাশ্রয়ী মূল্যে!":"Premium bedsheets and stylish ladies' dresses at even better prices!",
+    "বেডশিট":"Bed Sheets","লেডিস ড্রেস":"Ladies' Dresses","বিশেষ অফার!":"Special Offer!",
+    "পছন্দের পণ্যে আকর্ষণীয় ছাড়!":"Exciting discounts on selected products!",
+    "সারা বাংলাদেশে":"Across Bangladesh","ডেলিভারি সুবিধা":"Delivery available",
+    "কাস্টমার সাপোর্ট":"Customer Support","প্রয়োজনে যোগাযোগ করুন":"Contact us when needed",
+    "Rayhan Online Shop সম্পর্কে":"About Rayhan Online Shop",
+    "সহজ, স্বচ্ছ ও স্বাচ্ছন্দ্যময় অনলাইন কেনাকাটার অভিজ্ঞতা দেওয়াই আমাদের লক্ষ্য।":"Our goal is to provide a simple, transparent and convenient online shopping experience.",
+    "পেমেন্ট: ক্যাশ অন ডেলিভারি। আপনার প্রয়োজনীয় পণ্য কেনাকাটার সহজ অনলাইন ঠিকানা।":"Payment: Cash on Delivery. Your easy destination for everyday shopping.",
+    "হোম":"Home","অর্ডার করার সময় আপনার সঠিক মোবাইল নম্বর ও ঠিকানা দিন।":"Please enter your correct mobile number and address when ordering."
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([bn,en]) => [en,bn]));
   let lang = localStorage.getItem(KEY) === "en" ? "en" : "bn";
