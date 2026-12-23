@@ -694,3 +694,45 @@ window.setSiteLanguage(rosLanguage);
 
 </script>
 </body></html>
+
+
+/* Price presentation: orange selling price + muted struck-through original price */
+.price{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:0 10px;
+  color:#e85b0b;
+  font-size:22px;
+  font-weight:900;
+  line-height:1.25;
+}
+.price .old-price,
+.detail-price .old-price{
+  color:#999 !important;
+  text-decoration:line-through;
+  font-size:.72em;
+  font-weight:650;
+  margin:0;
+}
+.price .sale-price,
+.detail-price .sale-price{
+  color:#e85b0b !important;
+  font-size:1.25em;
+  font-weight:900;
+}
+.detail-price{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:0 12px;
+  color:#e85b0b;
+}
+@media(max-width:620px){
+  .price{font-size:19px;gap:0 7px}
+  .price .sale-price{font-size:1.2em}
+}
+@media(max-width:380px){
+  .price{font-size:17px;gap:0 5px}
+}
