@@ -610,7 +610,9 @@ window.closeCart=()=>document.getElementById("cartOverlay").classList.remove("sh
 function renderCart(){let el=document.getElementById("cartItems"),subtotal=cart.reduce((a,x)=>a+Number(x.price)*x.qty,0);el.innerHTML=cart.length?cart.map((x,index)=>`<div class="cart-row"><div><b>${esc(x.name)}</b><br><small>${x.color?`Color: ${esc(x.color)} · `:""}${x.size?`Size: ${esc(x.size)} · `:""}${money(x.price)} × ${x.qty}</small></div><div><b>${money(x.price*x.qty)}</b><br><button class="close" aria-label="Decrease quantity" onclick="window.changeQty(${index},-1)">−</button> <button class="close" aria-label="Increase quantity" onclick="window.changeQty(${index},1)">+</button></div></div>`).join("")+`<p style="text-align:right;font-weight:850">সর্বমোট: ${money(subtotal)}</p>`:'<div class="empty">আপনার কার্ট এখন খালি।</div>'; }
 window.changeQty=(index,n)=>{const i=Number(index);if(!Number.isInteger(i)||i<0||i>=cart.length)return;cart[i].qty=Number(cart[i].qty||1)+Number(n||0);if(cart[i].qty<=0)cart.splice(i,1);saveCart();updateCart();renderCart()};
 window.togglePaymentFields=()=>{let m=document.getElementById("paymentMethod").value;document.getElementById("onlinePaymentFields").style.display=m==="cod"?"none":"block";document.getElementById("paymentInstructions").textContent=m==="bkash"?"bKash Personal Send Money — 01818735636":"Nagad Personal Send Money — 01818735636"};
+let orderSubmitting=false;
 window.sendOrder=async()=>{
+if(orderSubmitting)return;
 if(!cart.length)return alert("প্রথমে কার্টে পণ্য যোগ করুন।");
 let name=document.getElementById("buyerName").value.trim(),
 phone=document.getElementById("buyerPhone").value.trim(),
@@ -620,16 +622,27 @@ method=document.getElementById("paymentMethod").value,
 txn=document.getElementById("paymentTxn").value.trim();
 if(!name||!phone||!address)return alert("নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।");
 if(method!=="cod"&&!txn)return alert("bKash/Nagad Transaction ID লিখুন।");
-let subtotal=cart.reduce((s,x)=>s+Number(x.price)*x.qty,0),
-orderItems=cart.map(x=>({product_id:x.id,qty:Number(x.qty),color:x.color||null,size:x.size||null,product_name:x.name,unit_price:Number(x.price),variant_key:cartVariantKey(x.id,x.color,x.size)}));
+const button=document.querySelector('#cartOverlay button[onclick="sendOrder()"]');
+orderSubmitting=true;
+if(button){button.disabled=true;button.textContent="অর্ডার জমা হচ্ছে…";}
+try{
+const subtotal=cart.reduce((s,x)=>s+Number(x.price)*Number(x.qty||1),0);
+const orderItems=cart.map(x=>({product_id:x.id,qty:Number(x.qty||1),color:x.color||null,size:x.size||null,product_name:x.name,unit_price:Number(x.price),variant_key:cartVariantKey(x.id,x.color,x.size)}));
 const {data:orderId,error}=await supabase.rpc("place_customer_order",{
 p_customer_name:name,p_phone:phone,p_district:district,p_address:address,
-p_items:orderItems,p_total:total,
+p_items:orderItems,p_total:subtotal,
 p_payment_method:method==="cod"?"cash_on_delivery":method,
 p_transaction_id:method==="cod"?null:txn
 });
-if(error){console.error(error);return alert("অর্ডার সংরক্ষণ হয়নি: "+error.message)}
-let humanId="RAY-"+String(orderId).replace(/-/g,"").slice(0,8).toUpperCase();cart=[];saveCart();updateCart();window.closeCart();document.getElementById("orderSuccessContent").innerHTML=`<div style="text-align:center;padding:18px 4px"><div style="font-size:48px;color:#16834f">✓</div><h2 style="margin:8px 0">অর্ডার কনফার্ম হয়েছে!</h2><p>আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে।</p><div style="background:#f0f7f2;border-radius:12px;padding:14px;margin:14px 0"><small>Order ID</small><h2 style="margin:5px 0">${humanId}</h2><p style="margin:4px 0">Payment: <b>${method==="cod"?"Pay on Delivery":"Payment Pending"}</b></p><p style="margin:4px 0">Order Status: <b>Order Received</b></p></div><p>অর্ডারের এই আইডিটি সংরক্ষণ করুন।</p><button class="btn primary" onclick="document.getElementById('orderSuccessOverlay').classList.remove('show')">ঠিক আছে</button></div>`;document.getElementById("orderSuccessOverlay").classList.add("show");if(document.getElementById("customerProfileOverlay")?.classList.contains("show"))window.loadCustomerOrders()};
+if(error||!orderId){console.error(error);alert("অর্ডার সংরক্ষণ হয়নি: "+(error?.message||"Order ID পাওয়া যায়নি।"));return;}
+const humanId="RAY-"+String(orderId).replace(/-/g,"").slice(0,8).toUpperCase();
+cart=[];saveCart();updateCart();window.closeCart();
+document.getElementById("orderSuccessContent").innerHTML=`<div style="text-align:center;padding:18px 4px"><div style="font-size:48px;color:#16834f">✓</div><h2 style="margin:8px 0">অর্ডার কনফার্ম হয়েছে!</h2><p>আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে।</p><div style="background:#f0f7f2;border-radius:12px;padding:14px;margin:14px 0"><small>Order ID</small><h2 style="margin:5px 0">${humanId}</h2><p style="margin:4px 0">Payment: <b>${method==="cod"?"Pay on Delivery":"Payment Pending"}</b></p><p style="margin:4px 0">Order Status: <b>Order Received</b></p></div><p>অর্ডারের এই আইডিটি সংরক্ষণ করুন।</p><button class="btn primary" onclick="document.getElementById('orderSuccessOverlay').classList.remove('show')">ঠিক আছে</button></div>`;
+document.getElementById("orderSuccessOverlay").classList.add("show");
+if(document.getElementById("customerProfileOverlay")?.classList.contains("show"))window.loadCustomerOrders();
+}catch(error){console.error(error);alert("অর্ডার জমা দিতে সমস্যা হয়েছে: "+(error?.message||error));}
+finally{orderSubmitting=false;if(button){button.disabled=false;button.textContent="অর্ডার কনফার্ম করুন";}}
+};
 window.openAdmin=async()=>{document.getElementById("adminPanel").classList.add("show");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});await checkAdminSession()};
 window.closeAdmin=()=>document.getElementById("adminPanel").classList.remove("show");
 function showAuthMessage(s){let el=document.getElementById("adminAuthMessage");el.textContent=s;el.style.display="block"}
