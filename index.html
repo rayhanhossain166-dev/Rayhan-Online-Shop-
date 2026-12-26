@@ -664,7 +664,7 @@ function matchesCategoryGroup(p,group){
   const category=String(p.category||"").toLowerCase().replace(/[\\s_-]+/g," ").trim();
   const value=`${category} ${p.name||""} ${p.description||""}`.toLowerCase();
   if(group==="bed") return /(bed ?sheet|bedsheet|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর)/i.test(value);
-  if(group==="king") {const sizeText=[p.size,p.sizes,p.available_sizes,p.variant_sizes].map(v=>typeof v==="string"?v:JSON.stringify(v||"")).join(" ");return /king\\s*size|\\bking\\b/i.test(`${value} ${sizeText}`);}
+  if(group==="king") {const sizeText=[p.size,p.sizes,p.available_sizes,p.variant_sizes].map(v=>typeof v==="string"?v:JSON.stringify(v||"")).join(" ");return /king\s*size|\bking\b/i.test(`${value} ${sizeText}`);}
   return /(ladies?|womens?|woman|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি)/i.test(value);
 }
 function renderProducts(){
