@@ -674,7 +674,7 @@ function matchesCategoryGroup(p,group){
     if(typeof value==="object")return Object.values(value).map(flatten).join(" ");
     return String(value);
   };
-  const normalize=value=>flatten(value).toLowerCase().replace(/[\\s_-]+/g," ").replace(/\\s+/g," ").trim();
+  const normalize=value=>flatten(value).toLowerCase().replace(/[\s_-]+/g," ").replace(/\s+/g," ").trim();
   const category=normalize([p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType,p.tags]);
   const details=normalize([p.name,p.name_en,p.name_bn,p.description,p.description_en,p.description_bn,p.size,p.sizes,p.available_sizes,p.variant_sizes,p.variants]);
   const source=category+" "+details;
@@ -683,7 +683,9 @@ function matchesCategoryGroup(p,group){
       /bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(normalize([p.name,p.name_en,p.name_bn]));
   }
   if(group==="king"){
-    return /king( ?size)?|কিং ?সাইজ|কিং/i.test(source);
+    const isBedSheet=/bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(category+" "+normalize([p.name,p.name_en,p.name_bn]));
+    const hasKingSize=/king[ -]?(size)?|কিং[ -]?সাইজ|কিং/i.test(source);
+    return isBedSheet && hasKingSize;
   }
   if(group==="dress"){
     return /ladies?|womens?|woman|fashion|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|ফ্যাশন|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(category) ||
