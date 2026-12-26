@@ -657,7 +657,7 @@ const money=n=>"৳"+Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function saveCart(){localStorage.setItem("ros_cart",JSON.stringify(cart));}
 function toast(s){let t=document.createElement("div");t.textContent=s;t.style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10251d;color:white;padding:12px 18px;border-radius:12px;z-index:100";document.body.append(t);setTimeout(()=>t.remove(),2200)}
-function renderCategories(){const cats=[["সব","সব"],["Bed Sheet","__bed_group__"],["Womens Fashion","__dress_group__"],["King size","__king_group__"]];document.getElementById("categories").innerHTML=cats.map(([label,value])=>`<button class="chip ${activeCategory===value?'active':''}" onclick="window.setCategory(${JSON.stringify(value)})">${label}</button>`).join("")}
+function renderCategories(){const cats=[["All","সব"],["Bed Sheet","__bed_group__"],["Womens Fashion","__dress_group__"],["King size","__king_group__"]];document.getElementById("categories").innerHTML=cats.map(([label,value])=>`<button class="chip ${activeCategory===value?'active':''}" onclick="window.setCategory(${JSON.stringify(value)})">${label}</button>`).join("")}
 window.setCategory=c=>{activeCategory=c;renderProducts()};
 window.setCategoryGroup=group=>{activeCategory=group==="bed"?"__bed_group__":"__dress_group__";renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
 function matchesCategoryGroup(p,group){
