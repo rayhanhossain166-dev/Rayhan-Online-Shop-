@@ -193,6 +193,8 @@ document.addEventListener("ros-language-change",()=>{try{renderProducts();render
 <script>
 /* Admin color gallery + size-wise inventory editor. */
 (function(){
+  const A=window.__ROS_ADMIN__;if(!A){console.error("Admin bridge unavailable");return;}
+  const safe=x=>String(x??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
   const css=document.createElement("style");
   css.textContent=".ros-variant-admin{padding:14px;border:1px solid #e2d8ee;border-radius:14px;background:#faf8fd;margin:12px 0}.ros-variant-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.ros-variant-head small{display:block;color:#776b84;font-size:12px;margin-top:4px}.ros-color-row{background:#fff;border:1px solid #e5ddec;border-radius:12px;padding:12px;margin:10px 0}.ros-color-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.ros-color-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ros-color-fields input{min-width:0;width:100%;padding:9px;border:1px solid #ddd4e7;border-radius:8px}.ros-size-row{display:grid;grid-template-columns:1fr 100px auto;gap:7px;margin:7px 0}.ros-size-row input{min-width:0;padding:8px;border:1px solid #ddd4e7;border-radius:8px}.ros-size-list{border-top:1px dashed #e4dbea;margin-top:10px;padding-top:9px}.ros-small-btn{border:0;border-radius:8px;padding:7px 10px;background:#eee8f5;color:#4b2873}.ros-remove{background:#fff0ef;color:#a33232}.ros-edit-overlay{position:fixed;inset:0;background:#100b18bb;z-index:200;display:none;align-items:center;justify-content:center;padding:14px}.ros-edit-overlay.show{display:flex}.ros-edit-card{width:min(760px,100%);max-height:92vh;overflow:auto;background:white;border-radius:16px;padding:18px}@media(max-width:520px){.ros-color-fields{grid-template-columns:1fr}.ros-size-row{grid-template-columns:1fr 82px auto}.ros-variant-head{align-items:flex-start;flex-direction:column}}";
   document.head.appendChild(css);
@@ -201,12 +203,12 @@ document.addEventListener("ros-language-change",()=>{try{renderProducts();render
     if(file.size>8*1024*1024)throw new Error("প্রতিটি ছবি ৮ MB-এর কম হতে হবে।");
     const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
     const path="variants/"+productId+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
-    const {data,error}=await supabase.storage.from("product-images").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+    const {data,error}=await A.db.storage.from("product-images").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
     if(error)throw new Error("Variant image upload failed: "+error.message);
-    return supabase.storage.from("product-images").getPublicUrl(data.path).data.publicUrl;
+    return A.db.storage.from("product-images").getPublicUrl(data.path).data.publicUrl;
   };
-  const sizeRow=(size,stock)=>'<div class="ros-size-row" data-size-row><input data-size placeholder="Size (e.g. 30, 32, M, XL)" value="'+esc(size||"")+'"><input data-stock type="number" min="0" value="'+Number(stock||0)+'" placeholder="Stock"><button type="button" class="ros-small-btn ros-remove" data-remove-size>×</button></div>';
-  const colorRow=(v,rows)=>{const first=(rows||[])[0]||{};return '<div class="ros-color-row" data-color-row><div class="ros-color-head"><b>Color Variant</b><button type="button" class="ros-small-btn ros-remove" data-remove-color>Remove</button></div><div class="ros-color-fields"><input data-color-name placeholder="Color name (e.g. Baby Pink)" value="'+esc(first.color_name||"")+'"><input data-color-code placeholder="Color code (optional)" value="'+esc(first.color_code||"")+'"><input data-color-url placeholder="Main color image URL" value="'+esc(first.image_url||"")+'"><label style="font-size:12px">Main color image<input data-color-file type="file" accept="image/*" style="display:block;width:100%;margin-top:4px"></label><label style="font-size:12px;grid-column:1/-1">More gallery images<input data-gallery-files type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:4px"></label></div><div class="ros-size-list"><b style="font-size:13px">Sizes & Stock</b><div data-size-list>'+((rows&&rows.length)?rows.map(v=>sizeRow(v.size,v.stock)).join(""):sizeRow("",0))+'</div><button type="button" class="ros-small-btn" data-add-size>+ Add Size</button><small style="display:block;color:#786d82;margin-top:5px">সাইজ না থাকলে ফাঁকা রাখুন; প্রতিটি সাইজের স্টক আলাদা দিন।</small></div></div>';};
+  const sizeRow=(size,stock)=>'<div class="ros-size-row" data-size-row><input data-size placeholder="Size (e.g. 30, 32, M, XL)" value="'+safe(size||"")+'"><input data-stock type="number" min="0" value="'+Number(stock||0)+'" placeholder="Stock"><button type="button" class="ros-small-btn ros-remove" data-remove-size>×</button></div>';
+  const colorRow=(v,rows)=>{const first=(rows||[])[0]||{};return '<div class="ros-color-row" data-color-row><div class="ros-color-head"><b>Color Variant</b><button type="button" class="ros-small-btn ros-remove" data-remove-color>Remove</button></div><div class="ros-color-fields"><input data-color-name placeholder="Color name (e.g. Baby Pink)" value="'+safe(first.color_name||"")+'"><input data-color-code placeholder="Color code (optional)" value="'+safe(first.color_code||"")+'"><input data-color-url placeholder="Main color image URL" value="'+safe(first.image_url||"")+'"><label style="font-size:12px">Main color image<input data-color-file type="file" accept="image/*" style="display:block;width:100%;margin-top:4px"></label><label style="font-size:12px;grid-column:1/-1">More gallery images<input data-gallery-files type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:4px"></label></div><div class="ros-size-list"><b style="font-size:13px">Sizes & Stock</b><div data-size-list>'+((rows&&rows.length)?rows.map(v=>sizeRow(v.size,v.stock)).join(""):sizeRow("",0))+'</div><button type="button" class="ros-small-btn" data-add-size>+ Add Size</button><small style="display:block;color:#786d82;margin-top:5px">সাইজ না থাকলে ফাঁকা রাখুন; প্রতিটি সাইজের স্টক আলাদা দিন।</small></div></div>';};
   const group=(rows)=>{const m=new Map();(rows||[]).forEach(v=>{if(!m.has(v.color_name))m.set(v.color_name,[]);m.get(v.color_name).push(v);});return [...m.entries()].map(([name,items])=>({name,rows:items}));};
   function render(root,groups){root.innerHTML=(groups||[]).map(g=>colorRow({},g.rows)).join("");}
   function readDrafts(root,saved){
@@ -246,20 +248,20 @@ document.addEventListener("ros-language-change",()=>{try{renderProducts();render
   });
   const oldAdd=window.addProduct;
   window.addProduct=async()=>{
-    if(!currentAdmin)return alert("আগে Admin লগইন করুন।");
+    if(!A.currentAdmin)return alert("আগে Admin লগইন করুন।");
     const name=document.getElementById("pName").value.trim(),name_en=document.getElementById("pNameEn").value.trim(),price=Number(document.getElementById("pPrice").value),category=document.getElementById("pCategory").value.trim()||"অন্যান্য",category_en=document.getElementById("pCategoryEn").value.trim(),description=document.getElementById("pDesc").value.trim(),description_en=document.getElementById("pDescEn").value.trim();
     if(!name||!Number.isFinite(price)||price<=0)return alert("পণ্যের নাম ও সঠিক দাম দিন।");
     try{
       const drafts=await makeRows(document.getElementById("rosColorRows"),"new",[]);
-      let image_url=await uploadAdminProductImage();
+      let image_url=await A.uploadAdminProductImage();
       const colors=[...new Set(drafts.map(v=>v.color_name))],sizes=[...new Set(drafts.map(v=>v.size).filter(Boolean))],stock=drafts.length?drafts.reduce((a,v)=>a+v.stock,0):Number(document.getElementById("pStock").value||0);
-      const {data:product,error}=await supabase.from("products").insert({name,name_bn:name,name_en:name_en||null,price,category,category_bn:category,category_en:category_en||null,image_url:image_url||null,stock,colors,sizes,description,description_bn:description,description_en:description_en||null,active:true}).select("id").single();
+      const {data:product,error}=await A.db.from("products").insert({name,name_bn:name,name_en:name_en||null,price,category,category_bn:category,category_en:category_en||null,image_url:image_url||null,stock,colors,sizes,description,description_bn:description,description_en:description_en||null,active:true}).select("id").single();
       if(error)throw error;
-      if(drafts.length){const rows=drafts.map(v=>({...v,product_id:product.id}));const {error:variantError}=await supabase.from("product_variants").upsert(rows,{onConflict:"product_id,color_name,size"});if(variantError)throw variantError;}
+      if(drafts.length){const rows=drafts.map(v=>({...v,product_id:product.id}));const {error:variantError}=await A.db.from("product_variants").upsert(rows,{onConflict:"product_id,color_name,size"});if(variantError)throw variantError;}
       const purchase=Number(document.getElementById("pPurchase").value||0),low=Number(document.getElementById("pLowStock").value||5);
-      const {error:costError}=await supabase.from("product_costs").upsert({product_id:product.id,purchase_price:purchase,low_stock_threshold:low},{onConflict:"product_id"});if(costError)throw costError;
+      const {error:costError}=await A.db.from("product_costs").upsert({product_id:product.id,purchase_price:purchase,low_stock_threshold:low},{onConflict:"product_id"});if(costError)throw costError;
       ["pName","pNameEn","pPrice","pCategory","pCategoryEn","pImage","pStock","pPurchase","pDesc","pDescEn","pImageFile"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
-      document.getElementById("pLowStock").value="5";clearBuilder();window.clearProductImage();await loadProducts();toast("Product added successfully.");
+      document.getElementById("pLowStock").value="5";clearBuilder();A.clearProductImage();await A.loadProducts();A.toast("Product added successfully.");
     }catch(error){console.error(error);alert("পণ্য সংরক্ষণ হয়নি: "+(error.message||error));}
   };
   // Reuse the existing product card action to edit color and size variants without changing other product data.
@@ -277,7 +279,7 @@ document.addEventListener("ros-language-change",()=>{try{renderProducts();render
     if(e.target.closest("[data-remove-size]"))e.target.closest("[data-size-row]").remove();
   });
   window.editProductOptions=async id=>{
-    editProductId=id;const {data,error}=await supabase.from("product_variants").select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active").eq("product_id",id).order("color_name").order("size");
+    editProductId=id;const {data,error}=await A.db.from("product_variants").select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active").eq("product_id",id).order("color_name").order("size");
     if(error)return alert("Variant data could not be loaded: "+error.message);
     editExisting=data||[];render(editRoot(),group(editExisting));overlay.classList.add("show");
   };
@@ -285,16 +287,18 @@ document.addEventListener("ros-language-change",()=>{try{renderProducts();render
     const btn=document.getElementById("rosSaveVariants");btn.disabled=true;btn.textContent="Saving…";
     try{
       const rows=await makeRows(editRoot(),editProductId,editExisting);
-      const {error}=await supabase.from("product_variants").upsert(rows,{onConflict:"product_id,color_name,size"});if(error)throw error;
+      const {error}=await A.db.from("product_variants").upsert(rows,{onConflict:"product_id,color_name,size"});if(error)throw error;
       const keep=new Set(rows.map(v=>v.color_name+"|"+v.size));
-      for(const old of editExisting){if(!keep.has(old.color_name+"|"+old.size)){const {error:de}=await supabase.from("product_variants").delete().eq("id",old.id);if(de)throw de;}}
+      for(const old of editExisting){if(!keep.has(old.color_name+"|"+old.size)){const {error:de}=await A.db.from("product_variants").delete().eq("id",old.id);if(de)throw de;}}
       const colors=[...new Set(rows.map(v=>v.color_name))],sizes=[...new Set(rows.map(v=>v.size).filter(Boolean))],stock=rows.reduce((a,v)=>a+v.stock,0);
-      const {error:pe}=await supabase.from("products").update({colors,sizes,stock}).eq("id",editProductId);if(pe)throw pe;
-      overlay.classList.remove("show");await loadProducts();toast("Color & Size options updated.");
+      const {error:pe}=await A.db.from("products").update({colors,sizes,stock}).eq("id",editProductId);if(pe)throw pe;
+      overlay.classList.remove("show");await A.loadProducts();A.toast("Color & Size options updated.");
     }catch(error){alert("Update failed: "+(error.message||error));}
     finally{btn.disabled=false;btn.textContent="Save Color & Size Options";}
   };
 })();
+
+window.__ROS_ADMIN__={get db(){return supabase;},get A.currentAdmin(){return A.currentAdmin;},get products(){return products;},loadProducts,toast,uploadAdminProductImage,clearProductImage:window.clearProductImage};
 </script>
 
 </body></html>
