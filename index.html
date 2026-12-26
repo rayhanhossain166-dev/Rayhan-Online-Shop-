@@ -252,6 +252,100 @@ footer{margin-top:0}
   object-position:center center;
 }
 
+
+/* Mobile usability refinements: layout-only overrides; preserve all existing features */
+@media (max-width:700px){
+  .wrap{width:min(100% - 24px,1160px)}
+  header .nav{
+    height:auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px 12px;
+    padding-top:10px;
+    padding-bottom:10px;
+  }
+  header .brand{min-width:0;font-size:16px;line-height:1.15}
+  header .brand small{font-size:9px!important}
+  header .logo{flex:0 0 36px;width:36px;height:36px}
+  header .searchbar{
+    grid-column:1 / -1;
+    width:100%;
+    max-width:none!important;
+    min-width:0;
+    margin:0!important;
+    display:flex;
+  }
+  header .searchbar input{min-width:0;width:100%;font-size:16px}
+  header .searchbar button{flex:0 0 auto}
+  header .actions{grid-column:1 / -1;justify-content:flex-end}
+  header .actions .btn{min-height:42px}
+  header .navlinks{
+    grid-column:1 / -1;
+    order:initial;
+    width:100%;
+    min-width:0;
+    display:flex;
+    justify-content:flex-start;
+    gap:16px;
+    padding:7px 0 2px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    white-space:nowrap;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  header .navlinks a{flex:0 0 auto;font-size:13px}
+  .hero-copy{max-width:100%;min-width:0}
+  .product-tools{align-items:stretch}
+  .product-tools select,
+  .product-tools input{min-width:0;max-width:100%;flex:1 1 120px;width:auto!important}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .product{min-width:0}
+  .product h3,.product p{overflow-wrap:anywhere}
+  .product-actions{gap:7px}
+  .product-actions button{min-width:0;white-space:normal;line-height:1.3}
+  .chips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}
+  .chips .chip{flex:0 0 auto}
+  .dress-collection-banner{min-width:0;max-width:100%}
+  .dress-banner-copy{min-width:0}
+  .offer-strip{min-width:0}
+  .offer-strip strong{overflow-wrap:anywhere}
+  .modal,.modal-content,.product-detail-modal{max-width:calc(100vw - 20px)}
+  input,select,textarea{max-width:100%}
+}
+@media (max-width:420px){
+  .wrap{width:calc(100% - 20px)}
+  .top .wrap{justify-content:center;gap:6px 9px;text-align:center}
+  .top{font-size:11px}
+  .language-switch button{padding:4px 8px;font-size:11px}
+  header .nav{gap:9px;padding-top:8px;padding-bottom:8px}
+  header .brand{font-size:15px}
+  header .actions .btn{padding:8px 10px;font-size:12px}
+  .hero-banner{min-height:280px!important;height:280px!important}
+  .hero-copy{left:4%!important;width:64%!important}
+  .hero h1{font-size:clamp(27px,8vw,34px)}
+  .hero p{font-size:13px;line-height:1.45}
+  .category-tile{grid-template-columns:25% minmax(0,1fr) auto;gap:8px}
+  .category-tile .cat-photo{width:100%;height:78px}
+  .category-tile .cat-arrow{padding:6px 7px;font-size:10px}
+  .products{gap:8px}
+  .product-art{aspect-ratio:1 / 1}
+  .product-body{padding:8px}
+  .product-actions{flex-direction:column}
+  .product-actions button{width:100%;min-height:38px;font-size:12px}
+  .section-head{align-items:flex-start;flex-wrap:wrap}
+  .section-head .eyebrow{white-space:normal}
+  .benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:340px){
+  .category-tile{grid-template-columns:23% minmax(0,1fr)}
+  .category-tile .cat-arrow{grid-column:2;justify-self:start}
+  .benefit-grid{grid-template-columns:1fr}
+}
+
 </style>
 <link rel="preconnect" href="https://xvcfsechymymvgwhtchl.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//xvcfsechymymvgwhtchl.supabase.co">
