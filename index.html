@@ -391,6 +391,94 @@ footer{margin-top:0}
 @media(max-width:380px){
   .price{font-size:17px;gap:0 5px}
 }
+
+/* Header arrangement: brand + cart on first row, navigation on second row */
+header .nav{
+  display:grid;
+  grid-template-columns:minmax(190px,auto) minmax(180px,560px) auto;
+  grid-template-rows:auto auto;
+  align-items:center;
+  justify-content:space-between;
+  column-gap:18px;
+  row-gap:8px;
+  min-height:0;
+  height:auto;
+  padding-top:10px;
+  padding-bottom:10px;
+}
+header .brand{grid-column:1;grid-row:1;display:flex;align-items:center;gap:10px}
+header .brand .logo{
+  display:block;
+  flex:0 0 48px;
+  width:48px;
+  height:48px;
+  padding:0;
+  border-radius:50%;
+  background:transparent;
+  object-fit:contain;
+}
+header .searchbar{grid-column:2;grid-row:1;width:100%;max-width:560px;margin:0!important}
+header .actions{grid-column:3;grid-row:1;justify-self:end}
+header .navlinks{
+  grid-column:1 / -1;
+  grid-row:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:nowrap;
+  gap:clamp(12px,2.1vw,25px);
+  width:100%;
+  padding:7px 4px 2px;
+  border-top:1px solid #eee2f7;
+  overflow-x:auto;
+  white-space:nowrap;
+  scrollbar-width:thin;
+}
+header .navlinks a{
+  flex:0 0 auto;
+  color:#735c82;
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+  padding:3px 0;
+}
+header .navlinks a:hover{color:#4b087f}
+@media(max-width:700px){
+  header .nav{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto;
+    gap:8px 10px;
+    padding-top:9px;
+    padding-bottom:8px;
+  }
+  header .brand{grid-column:1;grid-row:1;font-size:16px;min-width:0}
+  header .brand .logo{flex-basis:38px;width:38px;height:38px}
+  header .searchbar{grid-column:1 / -1;grid-row:3;width:100%;max-width:none!important}
+  header .actions{grid-column:2;grid-row:1;justify-self:end}
+  header .navlinks{
+    grid-column:1 / -1;
+    grid-row:2;
+    order:initial;
+    display:flex;
+    justify-content:flex-start;
+    gap:17px;
+    width:100%;
+    padding:7px 0 5px;
+    border-top:1px solid #eee2f7;
+    border-bottom:1px solid #f1e8f8;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+  }
+  header .navlinks a{font-size:12px;font-weight:600}
+}
+@media(max-width:380px){
+  header .brand{font-size:14px}
+  header .brand .logo{flex-basis:34px;width:34px;height:34px}
+  header .actions .btn{padding:8px 9px;font-size:12px}
+  header .navlinks{gap:14px}
+}
 </style>
 <link rel="preconnect" href="https://xvcfsechymymvgwhtchl.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//xvcfsechymymvgwhtchl.supabase.co">
@@ -401,7 +489,7 @@ footer{margin-top:0}
 <body>
 <div class="top"><div class="wrap"><div class="language-switch"><button id="langEnglish" type="button" onclick="window.setSiteLanguage('en')">English</button><button id="langBangla" type="button" onclick="window.setSiteLanguage('bn')">বাংলা</button></div><span>🚚 সারা বাংলাদেশে ডেলিভারি</span><span>🛡️ নিরাপদ পেমেন্ট</span><span>🎧 24/7 কাস্টমার সাপোর্ট</span><button class="customer-auth-link" id="customerAuthTrigger" type="button" onclick="window.openCustomerAuth()">👤 Login / Register</button><span class="customer-account" id="customerAccountBar" style="display:none"></span></div></div>
 <header><div class="wrap nav">
-<a class="brand" href="#home"><span class="logo">🛍</span><span>Rayhan<br>Online Shop<small style="display:block;font-size:10px;font-weight:600">Shop Smart... Live Better...</small></span></a>
+<a class="brand" href="#home"><img class="logo" src="/favicon.svg" alt="Rayhan Online Shop logo"><span>Rayhan<br>Online Shop<small style="display:block;font-size:10px;font-weight:600">Shop Smart... Live Better...</small></span></a>
 <div class="searchbar" style="flex:1;max-width:560px;margin:0"><input aria-label="পণ্য খুঁজুন" placeholder="পণ্য খুঁজুন..." oninput="document.getElementById('search').value=this.value;document.getElementById('search').dispatchEvent(new Event('input'))"><button class="btn primary" type="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">🔍</button></div>
 <div class="actions"><button class="btn primary" onclick="openCart()">🛒 কার্ট <span class="cart-count" id="cartCount">0</span></button></div>
 <nav class="navlinks"><a href="#home">⌂ হোম</a><a href="#products" onclick="window.setCategoryGroup('bed')">🛏 বেডশিট</a><a href="#products" onclick="window.setCategoryGroup('dress')">👗 লেডিস ড্রেস</a><a href="#offers">★ অফারসমূহ</a><a href="#about">আমাদের সম্পর্কে</a><a href="#help">🎧 সাহায্য</a><a href="#contact">☎ যোগাযোগ</a></nav>
