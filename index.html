@@ -906,7 +906,7 @@ function rosTranslateNode(node,lang){
  for(const a of ["placeholder","aria-label","title"]){if(node.hasAttribute(a)){let m=rosOriginalAttrs.get(node)||{};if(!(a in m))m[a]=node.getAttribute(a);rosOriginalAttrs.set(node,m);if(lang==="en"&&ROS_EN[m[a]])node.setAttribute(a,ROS_EN[m[a]]);else if(lang==="bn")node.setAttribute(a,m[a]);}}
  for(const child of node.childNodes)rosTranslateNode(child,lang);
 }
-let rosLanguage=localStorage.getItem("ros_site_language")||"en";
+let rosLanguage="en";
 window.setSiteLanguage=lang=>{rosLanguage=lang==="bn"?"bn":"en";localStorage.setItem("ros_site_language",rosLanguage);document.documentElement.lang=rosLanguage;rosTranslateNode(document.body,rosLanguage);document.getElementById("langEnglish")?.classList.toggle("active",rosLanguage==="en");document.getElementById("langBangla")?.classList.toggle("active",rosLanguage==="bn");};
 const rosLanguageObserver=new MutationObserver(records=>{for(const r of records){if(r.type==="childList")r.addedNodes.forEach(n=>rosTranslateNode(n,rosLanguage));else if(r.type==="characterData")rosTranslateNode(r.target,rosLanguage);}});
 rosLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
