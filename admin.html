@@ -188,6 +188,7 @@ async function loadAdminData(){await loadProducts();await loadPrivateProductCost
 document.getElementById("year").textContent=new Date().getFullYear();document.getElementById("search").addEventListener("input",renderProducts);updateCart();renderCart();loadProducts();if(IS_ADMIN_ROUTE){document.getElementById("adminPanel").classList.add("show");checkAdminSession();document.title="Admin Login | Rayhan Online Shop";}supabase.auth.onAuthStateChange(()=>{if(IS_ADMIN_ROUTE)setTimeout(checkAdminSession,0)});
 document.addEventListener("ros-language-change",()=>{try{renderProducts();renderCart();}catch(e){console.warn("Language refresh:",e);}});
 window.__ROS_ADMIN__={get db(){return supabase;},get currentAdmin(){return currentAdmin;},get products(){return products;},loadProducts,toast,uploadAdminProductImage,clearProductImage:window.clearProductImage};
+window.__ROS_ADMIN__={get db(){return supabase;},get currentAdmin(){return currentAdmin;},get products(){return products;},loadProducts,toast,uploadAdminProductImage,clearProductImage:window.clearProductImage};
 </script>
 <script src="/language.js" defer></script>
 
@@ -299,7 +300,7 @@ window.__ROS_ADMIN__={get db(){return supabase;},get currentAdmin(){return curre
   };
 })();
 
-window.__ROS_ADMIN__={get db(){return supabase;},get A.currentAdmin(){return A.currentAdmin;},get products(){return products;},loadProducts,toast,uploadAdminProductImage,clearProductImage:window.clearProductImage};
+
 </script>
 
 </body></html>
