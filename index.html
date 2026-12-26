@@ -757,11 +757,11 @@ window.setCategoryGroup=group=>{activeCategory=group==="bed"?"__bed_group__":"__
 function rosCategoryText(p){
   const values=[p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType,p.tags,p.name,p.name_en,p.name_bn,p.description,p.description_en,p.description_bn,p.size,p.sizes,p.available_sizes,p.variant_sizes,p.variants];
   const flatten=value=>value==null?"":Array.isArray(value)?value.map(flatten).join(" "):typeof value==="object"?Object.values(value).map(flatten).join(" "):String(value);
-  return flatten(values).toLowerCase().replace(/[’']/g,"").replace(/[\\s_-]+/g," ").replace(/\\s+/g," ").trim();
+  return flatten(values).toLowerCase().replace(/[’']/g,"").replace(/[\s_-]+/g," ").replace(/\s+/g," ").trim();
 }
 function rosIsBedSheet(p){
   const t=rosCategoryText(p);
-  const category=[p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType].filter(Boolean).join(" ").toLowerCase().replace(/[’']/g,"").replace(/[\\s_-]+/g," ");
+  const category=[p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType].filter(Boolean).join(" ").toLowerCase().replace(/[’']/g,"").replace(/[\s_-]+/g," ");
   const bedWords=/bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i;
   const kingCategory=/king ?(size)?|কিং ?(সাইজ)?/i.test(category);
   return bedWords.test(t)||kingCategory;
