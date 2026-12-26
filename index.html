@@ -1005,6 +1005,8 @@ window.setSiteLanguage(rosLanguage);
 <script>
 /* Product color + size variants: image-based color picker and per-size stock. */
 window.rosProductVariants = [];
+window.rosVariantLoadDone = false;
+window.rosVariantLoadPromise = null;
 window.rosSelectedVariant = {color:"",size:"",variantId:null};
 window.rosCurrentVariantProduct = null;
 (function(){
@@ -1035,6 +1037,7 @@ window.rosCurrentVariantProduct = null;
   const oldOpen=window.openProductDetails;
   window.openProductDetails=id=>{
     const p=products.find(x=>String(x.id)===String(id));if(!p){if(oldOpen)oldOpen(id);return;}
+    if(!window.rosVariantLoadDone){const overlay=document.getElementById("productDetailsOverlay");const content=document.getElementById("productDetailsContent");if(overlay)overlay.classList.add("show");if(content)content.innerHTML="<div class=\"empty\">Loading product options…</div>";window.rosVariantLoadPromise?.then(()=>window.openProductDetails(id));return;}
     const rows=rowsFor(id);
     if(!rows.length){window.rosCurrentVariantProduct=null;window.rosSelectedVariant={color:"",size:"",variantId:null};if(oldOpen)oldOpen(id);return;}
     window.rosCurrentVariantProduct=p;window.rosSelectedVariant={color:"",size:"",variantId:null};
@@ -1063,8 +1066,10 @@ window.rosCurrentVariantProduct = null;
   };
   const oldAdd=window.addToCart;
   window.addToCart=id=>{if(rowsFor(id).length){window.openProductDetails(id);return;}if(oldAdd)oldAdd(id);};
-  supabase.from("product_variants").select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active").eq("active",true)
-    .then(({data,error})=>{if(error){console.warn("Color/size options could not be loaded:",error.message);return;}window.rosProductVariants=Array.isArray(data)?data:[];});
+  window.rosVariantLoadPromise=supabase.from("product_variants").select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active").eq("active",true)
+    .then(({data,error})=>{if(error){console.warn("Color/size options could not be loaded:",error.message);return;}window.rosProductVariants=Array.isArray(data)?data:[];})
+    .catch(error=>console.warn("Variant options request failed:",error))
+    .finally(()=>{window.rosVariantLoadDone=true;});
 })();
 </script>
 
