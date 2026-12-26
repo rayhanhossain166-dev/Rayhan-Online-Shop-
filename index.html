@@ -754,31 +754,31 @@ function toast(s){let t=document.createElement("div");t.textContent=s;t.style="p
 function renderCategories(){const cats=[["All","সব"],["Bed Sheet","__bed_group__"],["Womens Fashion","__dress_group__"],["King size","__king_group__"]];document.getElementById("categories").innerHTML=cats.map(([label,value])=>`<button class="chip ${activeCategory===value?'active':''}" onclick="window.setCategory(${JSON.stringify(value)})">${label}</button>`).join("")}
 window.setCategory=c=>{activeCategory=c;["search","minPriceFilter","maxPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
 window.setCategoryGroup=group=>{activeCategory=group==="bed"?"__bed_group__":"__dress_group__";["search","minPriceFilter","maxPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
+function rosCategoryText(p){
+  const values=[p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType,p.tags,p.name,p.name_en,p.name_bn,p.description,p.description_en,p.description_bn,p.size,p.sizes,p.available_sizes,p.variant_sizes,p.variants];
+  const flatten=value=>value==null?"":Array.isArray(value)?value.map(flatten).join(" "):typeof value==="object"?Object.values(value).map(flatten).join(" "):String(value);
+  return flatten(values).toLowerCase().replace(/[’']/g,"").replace(/[\\s_-]+/g," ").replace(/\\s+/g," ").trim();
+}
+function rosIsBedSheet(p){
+  const t=rosCategoryText(p);
+  const category=[p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType].filter(Boolean).join(" ").toLowerCase().replace(/[’']/g,"").replace(/[\\s_-]+/g," ");
+  const bedWords=/bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i;
+  const kingCategory=/king ?(size)?|কিং ?(সাইজ)?/i.test(category);
+  return bedWords.test(t)||kingCategory;
+}
+function rosIsLadiesFashion(p){
+  const t=rosCategoryText(p);
+  return /ladies?|womens?|woman|fashion|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|ফ্যাশন|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(t);
+}
+function rosIsKingSize(p){
+  const t=rosCategoryText(p);
+  const king=/king ?(size)?|কিং ?(সাইজ)?/i.test(t);
+  return king&&rosIsBedSheet(p);
+}
 function matchesCategoryGroup(p,group){
-  // Read all supported category and variant fields so older and newer Supabase products both filter correctly.
-  const flatten=value=>{
-    if(value==null)return "";
-    if(Array.isArray(value))return value.map(flatten).join(" ");
-    if(typeof value==="object")return Object.values(value).map(flatten).join(" ");
-    return String(value);
-  };
-  const normalize=value=>flatten(value).toLowerCase().replace(/[\s_-]+/g," ").replace(/\s+/g," ").trim();
-  const category=normalize([p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType,p.tags]);
-  const details=normalize([p.name,p.name_en,p.name_bn,p.description,p.description_en,p.description_bn,p.size,p.sizes,p.available_sizes,p.variant_sizes,p.variants]);
-  const source=category+" "+details;
-  if(group==="bed"){
-    return /bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(category) ||
-      /bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(normalize([p.name,p.name_en,p.name_bn]));
-  }
-  if(group==="king"){
-    const isBedSheet=/bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(category+" "+normalize([p.name,p.name_en,p.name_bn])) || /king[ -]?(size)?|কিং[ -]?সাইজ|কিং/i.test(category);
-    const hasKingSize=/king[ -]?(size)?|কিং[ -]?সাইজ|কিং/i.test(source);
-    return isBedSheet && hasKingSize;
-  }
-  if(group==="dress"){
-    return /ladies?|womens?|woman|fashion|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|ফ্যাশন|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(category) ||
-      /ladies?|womens?|woman|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(normalize([p.name,p.name_en,p.name_bn]));
-  }
+  if(group==="bed")return rosIsBedSheet(p);
+  if(group==="dress")return rosIsLadiesFashion(p);
+  if(group==="king")return rosIsKingSize(p);
   return false;
 }
 function renderProducts(){
@@ -793,7 +793,7 @@ function renderProducts(){
   if(subheading)subheading.textContent=isDress?"আপনার পছন্দের লেডিস ড্রেসগুলো দেখুন":isBed?"পছন্দের বেডশিট কালেকশন দেখুন":isKing?"Browse products available in King Size":"বেডশিট ও লেডিস ড্রেসের পছন্দের কালেকশন";
   let q=(document.getElementById("search")?.value||"").toLowerCase().trim();
   let list=products.filter(p=>{
-    const categoryMatch=(activeCategory==="সব")||(isBed&&matchesCategoryGroup(p,"bed"))||(isDress&&matchesCategoryGroup(p,"dress"))||(isKing&&matchesCategoryGroup(p,"king"))||(!isBed&&!isDress&&!isKing&&(p.category||"অন্যান্য")===activeCategory);
+    const categoryMatch=(activeCategory==="সব"||activeCategory==="All")||(isBed&&matchesCategoryGroup(p,"bed"))||(isDress&&matchesCategoryGroup(p,"dress"))||(isKing&&matchesCategoryGroup(p,"king"))||(!isBed&&!isDress&&!isKing&&(p.category||"অন্যান্য")===activeCategory);
     const searchMatch=`${p.name||""} ${p.description||""} ${p.category||""}`.toLowerCase().includes(q);
     const minVal=Number(document.getElementById("minPriceFilter")?.value||0),maxRaw=document.getElementById("maxPriceFilter")?.value,maxVal=maxRaw===""?Infinity:Number(maxRaw);
     return categoryMatch&&searchMatch&&Number(p.price||0)>=minVal&&Number(p.price||0)<=maxVal;
