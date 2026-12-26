@@ -303,6 +303,13 @@ window.__ROS_ADMIN__={get db(){return supabase;},get currentAdmin(){return curre
     }catch(error){alert("Update failed: "+(error.message||error));}
     finally{btn.disabled=false;btn.textContent="Save Color & Size Options";}
   };
+
+  const oldSaveProductEdit=window.saveProductEdit;
+  if(oldSaveProductEdit)window.saveProductEdit=async id=>{
+    await oldSaveProductEdit(id);
+    const {data,error}=await A.db.from("product_variants").select("stock").eq("product_id",id).eq("active",true);
+    if(!error&&data&&data.length){const total=data.reduce((sum,v)=>sum+Number(v.stock||0),0);const {error:updateError}=await A.db.from("products").update({stock:total}).eq("id",id);if(updateError)alert("Variant stock total could not be synchronized: "+updateError.message);else await A.loadProducts();}
+  };
 })();
 
 
