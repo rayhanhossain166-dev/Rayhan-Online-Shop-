@@ -1073,4 +1073,34 @@ window.rosCurrentVariantProduct = null;
 })();
 </script>
 
+
+<script>
+/* ROS_VARIANT_PICKER_CLICK_FALLBACK
+   Reliable delegated selection for the legacy color/size buttons on touch devices. */
+(function(){
+  const detail=document.getElementById("productDetailsContent");
+  if(!detail || detail.dataset.variantClickFallback==="1") return;
+  detail.dataset.variantClickFallback="1";
+  detail.addEventListener("click",function(event){
+    const button=event.target && event.target.closest ? event.target.closest("#detailColorOptions .variant-option, #detailSizeOptions .variant-option") : null;
+    if(!button || !detail.contains(button)) return;
+    event.preventDefault();
+    const group=button.parentElement;
+    if(!group) return;
+    group.querySelectorAll(".variant-option").forEach(function(option){
+      const active=option===button;
+      option.classList.toggle("active",active);
+      option.setAttribute("aria-pressed",active?"true":"false");
+    });
+    if(group.id==="detailColorOptions" && window.chooseProductVariant){
+      const value=button.getAttribute("data-variant-value") || button.textContent.trim();
+      window.chooseProductVariant("color",value,button);
+    }else if(group.id==="detailSizeOptions" && window.chooseProductVariant){
+      const value=button.getAttribute("data-variant-value") || button.textContent.trim();
+      window.chooseProductVariant("size",value,button);
+    }
+  },true);
+})();
+</script>
+
 </body></html>
