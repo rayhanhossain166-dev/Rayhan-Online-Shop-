@@ -1018,9 +1018,9 @@ window.rosCurrentVariantProduct = null;
   function updateVariantPicker(p){
     const rows=rowsFor(p.id),colorBox=document.getElementById("detailColorOptions"),sizeBox=document.getElementById("detailSizeOptions");
     if(!rows.length)return;
-    if(colorBox)colorBox.innerHTML=colorsFor(p.id).map(v=>'<button type="button" class="ros-color-choice '+(window.rosSelectedVariant.color===v.color_name?'active':'')+'" onclick="window.rosChooseColor('+JSON.stringify(v.color_name)+')">'+(v.image_url?'<img src="'+esc(v.image_url)+'" alt="'+esc(v.color_name)+'">':'<span class="ros-color-fallback" style="background:'+(esc(v.color_code||'#ddd'))+'"></span>')+'<span>'+esc(v.color_name)+'</span></button>').join("");
+    if(colorBox)colorBox.innerHTML=colorsFor(p.id).map(v=>'<button type="button" class="ros-color-choice '+(window.rosSelectedVariant.color===v.color_name?'active':'')+'" onclick="window.rosChooseColor('+JSON.stringify(v.color_name).replace(/"/g,"&quot;")+')">'+(v.image_url?'<img src="'+esc(v.image_url)+'" alt="'+esc(v.color_name)+'">':'<span class="ros-color-fallback" style="background:'+((/^#[0-9a-fA-F]{3,8}$/.test(v.color_code||"")?v.color_code:"#ddd"))+'"></span>')+'<span>'+esc(v.color_name)+'</span></button>').join("");
     const selected=rows.filter(v=>v.color_name===window.rosSelectedVariant.color);
-    if(sizeBox)sizeBox.innerHTML=selected.map(v=>'<button type="button" class="ros-size-choice '+(window.rosSelectedVariant.size===v.size?'active':'')+'" '+(Number(v.stock)<=0?'disabled':'')+' onclick="window.rosChooseSize('+JSON.stringify(v.size)+')">'+esc(v.size||'Standard')+'<small>'+(Number(v.stock)>0?'Stock: '+Number(v.stock):'Out of stock')+'</small></button>').join("")||'<span style="color:#777;font-size:13px">Choose a color to see available sizes.</span>';
+    if(sizeBox)sizeBox.innerHTML=selected.map(v=>'<button type="button" class="ros-size-choice '+(window.rosSelectedVariant.size===v.size?'active':'')+'" '+(Number(v.stock)<=0?'disabled':'')+' onclick="window.rosChooseSize('+JSON.stringify(v.size).replace(/"/g,"&quot;")+')">'+esc(v.size||'Standard')+'<small>'+(Number(v.stock)>0?'Stock: '+Number(v.stock):'Out of stock')+'</small></button>').join("")||'<span style="color:#777;font-size:13px">Choose a color to see available sizes.</span>';
     const chosen=selected.find(v=>v.size===window.rosSelectedVariant.size)||selected[0];
     if(chosen){
       window.rosSelectedVariant.variantId=chosen.id;
@@ -1028,7 +1028,7 @@ window.rosCurrentVariantProduct = null;
       const hero=document.getElementById("rosDetailHero");
       if(hero&&urls[0])hero.src=urls[0];
       const gallery=document.getElementById("rosDetailGallery");
-      if(gallery)gallery.innerHTML=urls.map(u=>'<button type="button" onclick="window.rosSetDetailImage('+JSON.stringify(u)+')"><img src="'+esc(u)+'" alt="Product image"></button>').join("");
+      if(gallery)gallery.innerHTML=urls.map(u=>'<button type="button" onclick="window.rosSetDetailImage('+JSON.stringify(u).replace(/"/g,"&quot;")+')"><img src="'+esc(u)+'" alt="Product image"></button>').join("");
     }else window.rosSelectedVariant.variantId=null;
   }
   window.rosSetDetailImage=url=>{const img=document.getElementById("rosDetailHero");if(img)img.src=url;};
