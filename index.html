@@ -664,22 +664,31 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function saveCart(){localStorage.setItem("ros_cart",JSON.stringify(cart));}
 function toast(s){let t=document.createElement("div");t.textContent=s;t.style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10251d;color:white;padding:12px 18px;border-radius:12px;z-index:100";document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function renderCategories(){const cats=[["All","সব"],["Bed Sheet","__bed_group__"],["Womens Fashion","__dress_group__"],["King size","__king_group__"]];document.getElementById("categories").innerHTML=cats.map(([label,value])=>`<button class="chip ${activeCategory===value?'active':''}" onclick="window.setCategory(${JSON.stringify(value)})">${label}</button>`).join("")}
-window.setCategory=c=>{activeCategory=c;renderProducts()};
-window.setCategoryGroup=group=>{activeCategory=group==="bed"?"__bed_group__":"__dress_group__";renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
+window.setCategory=c=>{activeCategory=c;["search","minPriceFilter","maxPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
+window.setCategoryGroup=group=>{activeCategory=group==="bed"?"__bed_group__":"__dress_group__";["search","minPriceFilter","maxPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
 function matchesCategoryGroup(p,group){
-  // Use saved category fields first, then product names and available size variants.
+  // Read all supported category and variant fields so older and newer Supabase products both filter correctly.
   const flatten=value=>{
     if(value==null)return "";
     if(Array.isArray(value))return value.map(flatten).join(" ");
     if(typeof value==="object")return Object.values(value).map(flatten).join(" ");
     return String(value);
   };
-  const category=[p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_type,p.productType,p.tags].map(flatten).join(" ").toLowerCase().replace(/[\s_-]+/g," ").trim();
-  const details=[p.name,p.name_en,p.name_bn,p.description,p.description_en,p.description_bn,p.size,p.sizes,p.available_sizes,p.variant_sizes,p.variants].map(flatten).join(" ").toLowerCase().replace(/[\s_-]+/g," ").trim();
-  const all=category+" "+details;
-  if(group==="bed") return /\b(bed ?sheets?|bedsheets?|sheet)\b|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(all);
-  if(group==="king") return /\bking(\s*size)?\b/i.test(category+" "+details);
-  if(group==="dress") return /\b(ladies?|womens?|woman|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree)\b|নারী|মহিলা|লেডিস|ড্রেস|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(category+" "+details);
+  const normalize=value=>flatten(value).toLowerCase().replace(/[\\s_-]+/g," ").replace(/\\s+/g," ").trim();
+  const category=normalize([p.category,p.category_en,p.category_bn,p.subcategory,p.sub_category,p.product_category,p.product_type,p.productType,p.tags]);
+  const details=normalize([p.name,p.name_en,p.name_bn,p.description,p.description_en,p.description_bn,p.size,p.sizes,p.available_sizes,p.variant_sizes,p.variants]);
+  const source=category+" "+details;
+  if(group==="bed"){
+    return /bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(category) ||
+      /bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(normalize([p.name,p.name_en,p.name_bn]));
+  }
+  if(group==="king"){
+    return /king( ?size)?|কিং ?সাইজ|কিং/i.test(source);
+  }
+  if(group==="dress"){
+    return /ladies?|womens?|woman|fashion|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|ফ্যাশন|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(category) ||
+      /ladies?|womens?|woman|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(normalize([p.name,p.name_en,p.name_bn]));
+  }
   return false;
 }
 function renderProducts(){
