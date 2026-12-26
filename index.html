@@ -661,11 +661,22 @@ function renderCategories(){const cats=[["All","সব"],["Bed Sheet","__bed_gro
 window.setCategory=c=>{activeCategory=c;renderProducts()};
 window.setCategoryGroup=group=>{activeCategory=group==="bed"?"__bed_group__":"__dress_group__";renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
 function matchesCategoryGroup(p,group){
-  const category=String(p.category||"").toLowerCase().replace(/[\\s_-]+/g," ").trim();
-  const value=`${category} ${p.name||""} ${p.description||""}`.toLowerCase();
-  if(group==="bed") return /(bed ?sheet|bedsheet|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর)/i.test(value);
-  if(group==="king") {const sizeText=[p.size,p.sizes,p.available_sizes,p.variant_sizes].map(v=>typeof v==="string"?v:JSON.stringify(v||"")).join(" ");return /king\s*size|\bking\b/i.test(`${value} ${sizeText}`);}
-  return /(ladies?|womens?|woman|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree|নারী|মহিলা|লেডিস|ড্রেস|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি)/i.test(value);
+  // Match all relevant product metadata, including legacy categories and variant sizes.
+  const flatten=value=>{
+    if(value==null)return "";
+    if(Array.isArray(value))return value.map(flatten).join(" ");
+    if(typeof value==="object")return Object.values(value).map(flatten).join(" ");
+    return String(value);
+  };
+  const value=[
+    p.category,p.name,p.description,p.product_type,p.productType,
+    p.subcategory,p.sub_category,p.tags,p.size,p.sizes,
+    p.available_sizes,p.variant_sizes,p.variants
+  ].map(flatten).join(" ").toLowerCase().replace(/[\\s_-]+/g," ").trim();
+  if(group==="bed") return /\\b(bed ?sheets?|bedsheets?|sheet)\\b|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(value);
+  if(group==="king") return /\\bking(\\s*size)?\\b/i.test(value);
+  if(group==="dress") return /\\b(ladies?|womens?|woman|dress|three ?piece|3 ?piece|3 ?pcs?|salwar|kameez|kurti|gown|saree)\\b|নারী|মহিলা|লেডিস|ড্রেস|থ্রি ?পিস|৩ ?পিস|সালোয়ার|সালওয়ার|কামিজ|কুর্তি|গাউন|শাড়ি|শাড়ি/i.test(value);
+  return false;
 }
 function renderProducts(){
   saveWishlist();
