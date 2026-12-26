@@ -771,7 +771,7 @@ function matchesCategoryGroup(p,group){
       /bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(normalize([p.name,p.name_en,p.name_bn]));
   }
   if(group==="king"){
-    const isBedSheet=/bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(category+" "+normalize([p.name,p.name_en,p.name_bn]));
+    const isBedSheet=/bed ?sheets?|bedsheets?|bed ?linen|bedding|sheet|বেড ?শিট|বেডশিট|শিট|চাদর|বিছানার চাদর/i.test(category+" "+normalize([p.name,p.name_en,p.name_bn])) || /king[ -]?(size)?|কিং[ -]?সাইজ|কিং/i.test(category);
     const hasKingSize=/king[ -]?(size)?|কিং[ -]?সাইজ|কিং/i.test(source);
     return isBedSheet && hasKingSize;
   }
