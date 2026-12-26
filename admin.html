@@ -224,16 +224,21 @@ window.__ROS_ADMIN__={get db(){return supabase;},get currentAdmin(){return curre
     return out;
   }
   async function makeRows(root,productId,existing){
-    const groups=readDrafts(root,existing),out=[];
+    const groups=readDrafts(root,existing),out=[],seenColors=new Set(),seenCombos=new Set();
     for(const g of groups){
+      if(seenColors.has(g.color_name.toLowerCase()))throw new Error("একই Color Name একাধিকবার দেওয়া যাবে না।");
+      seenColors.add(g.color_name.toLowerCase());
       let image_url=g.row.querySelector("[data-color-url]").value.trim()||null;
       const main=g.row.querySelector("[data-color-file]").files[0];if(main)image_url=await upload(main,productId);
+      if(!image_url)throw new Error(g.color_name+" রঙের জন্য একটি ছবি আপলোড করুন অথবা Image URL দিন।");
       const old=(existing||[]).find(v=>v.color_name===g.color_name);
       let gallery=(old&&old.gallery_images)||[];
       for(const file of [...g.row.querySelector("[data-gallery-files]").files])gallery.push(await upload(file,productId));
       gallery=[...new Set(gallery)];
       for(const sr of g.sizeRows){
-        const size=sr.querySelector("[data-size]").value.trim(),stock=Number(sr.querySelector("[data-stock]").value||0);
+        const size=sr.querySelector("[data-size]").value.trim(),stock=Number(sr.querySelector("[data-stock]").value||0),combo=g.color_name.toLowerCase()+"|"+size.toLowerCase();
+        if(seenCombos.has(combo))throw new Error("একই Color-এর একই Size একাধিকবার দেওয়া যাবে না।");
+        seenCombos.add(combo);
         if(!Number.isInteger(stock)||stock<0)throw new Error("সঠিক Stock Quantity দিন।");
         out.push({product_id:productId,color_name:g.color_name,color_code:g.color_code,size,stock,image_url,gallery_images:gallery,active:true});
       }
