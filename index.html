@@ -1001,4 +1001,71 @@ rosLanguageObserver.observe(document.body,{childList:true,subtree:true,character
 window.setSiteLanguage(rosLanguage);
 
 </script>
+
+<script>
+/* Product color + size variants: image-based color picker and per-size stock. */
+window.rosProductVariants = [];
+window.rosSelectedVariant = {color:"",size:"",variantId:null};
+window.rosCurrentVariantProduct = null;
+(function(){
+  const style=document.createElement("style");
+  style.textContent=".ros-color-picker{display:flex;gap:9px;flex-wrap:wrap}.ros-color-choice{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:76px;padding:6px;border:2px solid #e6e0ed;border-radius:12px;background:#fff;color:#30233d;font-weight:700}.ros-color-choice.active{border-color:#7137a8;box-shadow:0 0 0 2px #7137a822}.ros-color-choice img,.ros-color-fallback{width:62px;height:62px;object-fit:cover;border-radius:8px}.ros-color-choice span{font-size:12px}.ros-size-choice{min-width:58px;padding:10px 13px;border:2px solid #ddd;border-radius:12px;background:#fff;font-weight:800}.ros-size-choice.active{background:#17131b;color:#fff;border-color:#17131b}.ros-size-choice:disabled{opacity:.4;text-decoration:line-through}.ros-size-choice small{display:block;font-size:10px;font-weight:500}.ros-detail-hero{width:100%;max-height:380px;object-fit:contain;border-radius:14px;background:#faf8fc}.ros-detail-gallery{display:flex;gap:8px;overflow:auto;margin:8px 0 14px}.ros-detail-gallery button{flex:0 0 64px;padding:3px;border:1px solid #e4ddea;border-radius:8px;background:#fff}.ros-detail-gallery img{width:56px;height:64px;object-fit:cover;border-radius:5px}";
+  document.head.appendChild(style);
+  const rowsFor=id=>window.rosProductVariants.filter(v=>String(v.product_id)===String(id)&&v.active!==false);
+  const colorsFor=id=>{const seen=new Set();return rowsFor(id).filter(v=>{if(seen.has(v.color_name))return false;seen.add(v.color_name);return true;});};
+  function updateVariantPicker(p){
+    const rows=rowsFor(p.id),colorBox=document.getElementById("detailColorOptions"),sizeBox=document.getElementById("detailSizeOptions");
+    if(!rows.length)return;
+    if(colorBox)colorBox.innerHTML=colorsFor(p.id).map(v=>'<button type="button" class="ros-color-choice '+(window.rosSelectedVariant.color===v.color_name?'active':'')+'" onclick="window.rosChooseColor('+JSON.stringify(v.color_name)+')">'+(v.image_url?'<img src="'+esc(v.image_url)+'" alt="'+esc(v.color_name)+'">':'<span class="ros-color-fallback" style="background:'+(esc(v.color_code||'#ddd'))+'"></span>')+'<span>'+esc(v.color_name)+'</span></button>').join("");
+    const selected=rows.filter(v=>v.color_name===window.rosSelectedVariant.color);
+    if(sizeBox)sizeBox.innerHTML=selected.map(v=>'<button type="button" class="ros-size-choice '+(window.rosSelectedVariant.size===v.size?'active':'')+'" '+(Number(v.stock)<=0?'disabled':'')+' onclick="window.rosChooseSize('+JSON.stringify(v.size)+')">'+esc(v.size||'Standard')+'<small>'+(Number(v.stock)>0?'Stock: '+Number(v.stock):'Out of stock')+'</small></button>').join("")||'<span style="color:#777;font-size:13px">Choose a color to see available sizes.</span>';
+    const chosen=selected.find(v=>v.size===window.rosSelectedVariant.size)||selected[0];
+    if(chosen){
+      window.rosSelectedVariant.variantId=chosen.id;
+      const urls=[...new Set([chosen.image_url].concat(chosen.gallery_images||[]).filter(Boolean))];
+      const hero=document.getElementById("rosDetailHero");
+      if(hero&&urls[0])hero.src=urls[0];
+      const gallery=document.getElementById("rosDetailGallery");
+      if(gallery)gallery.innerHTML=urls.map(u=>'<button type="button" onclick="window.rosSetDetailImage('+JSON.stringify(u)+')"><img src="'+esc(u)+'" alt="Product image"></button>').join("");
+    }else window.rosSelectedVariant.variantId=null;
+  }
+  window.rosSetDetailImage=url=>{const img=document.getElementById("rosDetailHero");if(img)img.src=url;};
+  window.rosChooseColor=name=>{window.rosSelectedVariant.color=name;window.rosSelectedVariant.size="";const p=window.rosCurrentVariantProduct;if(p)updateVariantPicker(p);};
+  window.rosChooseSize=size=>{window.rosSelectedVariant.size=size;const p=window.rosCurrentVariantProduct;if(p)updateVariantPicker(p);};
+  const oldOpen=window.openProductDetails;
+  window.openProductDetails=id=>{
+    const p=products.find(x=>String(x.id)===String(id));if(!p){if(oldOpen)oldOpen(id);return;}
+    const rows=rowsFor(id);
+    if(!rows.length){window.rosCurrentVariantProduct=null;window.rosSelectedVariant={color:"",size:"",variantId:null};if(oldOpen)oldOpen(id);return;}
+    window.rosCurrentVariantProduct=p;window.rosSelectedVariant={color:"",size:"",variantId:null};
+    const hasSizes=rows.some(v=>!!v.size);
+    const content=document.getElementById("productDetailsContent");
+    content.innerHTML='<div class="detail-info"><img id="rosDetailHero" class="ros-detail-hero" src="'+esc(p.image_url||rows[0].image_url||'')+'" alt="'+esc(p.name)+'"><div id="rosDetailGallery" class="ros-detail-gallery"></div><h2>'+esc(p.name)+'</h2><div class="detail-price">'+(Number(p.original_price)>Number(p.price)?'<span class="old-price">'+money(p.original_price)+'</span><span class="sale-price">'+money(p.price)+'</span>':money(p.price))+'</div><p>'+esc(p.description||'Product details are not available.')+'</p><p><b>Category:</b> '+esc(p.category||'Other')+'</p><div class="variant-field"><label>Color</label><div class="ros-color-picker" id="detailColorOptions"></div></div>'+(hasSizes?'<div class="variant-field"><label>Select Size</label><div class="variant-options" id="detailSizeOptions"></div></div>':'<div id="detailSizeOptions" style="display:none"></div>')+'<div class="variant-field"><label>Quantity</label><div class="variant-options"><button type="button" class="variant-option" onclick="window.changeDetailQty(-1)">−</button><b id="detailQty" style="padding:9px 12px">1</b><button type="button" class="variant-option" onclick="window.changeDetailQty(1)">+</button></div></div><div class="detail-buttons"><button class="btn primary" onclick="window.buyNowVariant(\''+p.id+'\')">🛒 Order Now</button><button class="btn light" onclick="window.addToCartVariant(\''+p.id+'\')">Add to Cart</button><button class="btn outline" onclick="window.closeProductDetails();window.openReview(\''+p.id+'\')">⭐ Reviews</button></div></div>';
+    document.getElementById("productDetailsOverlay").classList.add("show");
+    updateVariantPicker(p);
+  };
+  window.addToCartVariant=id=>{
+    const p=products.find(x=>String(x.id)===String(id));if(!p)return false;
+    const rows=rowsFor(id);if(!rows.length)return false;
+    const color=window.rosSelectedVariant.color;
+    if(!color){alert("Please choose a color.");return false;}
+    const available=rows.filter(v=>v.color_name===color);
+    const requiresSize=available.some(v=>!!v.size),size=window.rosSelectedVariant.size||"";
+    if(requiresSize&&!size){alert("Please select a size.");return false;}
+    const variant=available.find(v=>v.size===size);
+    if(!variant){alert("This color and size combination is unavailable.");return false;}
+    const qty=Number(document.getElementById("detailQty")?.textContent||1);
+    if(Number(variant.stock)<=0){alert("This option is out of stock.");return false;}
+    if(qty>Number(variant.stock)){alert("Only "+variant.stock+" item(s) are available.");return false;}
+    const key=cartVariantKey(p.id,color,size),item=cart.find(x=>(x.variantKey||cartVariantKey(x.id,x.color,x.size))===key);
+    if(item)item.qty+=qty;else cart.push({...p,color:color,size:size||null,variantId:variant.id,variantImage:variant.image_url||null,variantKey:key,qty:qty});
+    saveCart();updateCart();renderCart();toast("Added to cart");return true;
+  };
+  const oldAdd=window.addToCart;
+  window.addToCart=id=>{if(rowsFor(id).length){window.openProductDetails(id);return;}if(oldAdd)oldAdd(id);};
+  supabase.from("product_variants").select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active").eq("active",true)
+    .then(({data,error})=>{if(error){console.warn("Color/size options could not be loaded:",error.message);return;}window.rosProductVariants=Array.isArray(data)?data:[];});
+})();
+</script>
+
 </body></html>
