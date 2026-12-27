@@ -595,6 +595,41 @@ button,.btn,.category-tile,.chip{-webkit-tap-highlight-color:transparent;touch-a
 @media(max-width:520px){#productDetailsContent .ros-color-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}#productDetailsContent .ros-color-choice img,#productDetailsContent .ros-color-choice .ros-color-fallback{height:100px!important}#productDetailsContent .ros-color-choice{padding:6px!important}}
 </style>
 <style>.home-product-group{margin:0 0 34px}.home-product-group>.section-head{margin:0 0 14px}.home-product-group>.section-head h2{font-size:clamp(20px,3vw,27px);color:#4a087b}.home-product-group>.products{margin-top:0}</style>
+
+<style id="ROS_HOME_COLLECTION_LAYOUT_FIX">
+/* Keep each collection section on its own full-width row inside the outer product grid. */
+#productsGrid:has(> .home-product-group){
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  gap:30px;
+}
+#productsGrid > .home-product-group{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+#productsGrid > .home-product-group > .products{
+  display:grid;
+  width:100%;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+}
+@media(max-width:1000px){
+  #productsGrid > .home-product-group > .products{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+  }
+}
+@media(max-width:700px){
+  #productsGrid:has(> .home-product-group){gap:24px}
+  #productsGrid > .home-product-group > .products{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap"><div class="language-switch"><button id="langEnglish" type="button" onclick="window.setSiteLanguage('en')">English</button><button id="langBangla" type="button" onclick="window.setSiteLanguage('bn')">বাংলা</button></div><span>🚚 সারা বাংলাদেশে ডেলিভারি</span><span>🛡️ নিরাপদ পেমেন্ট</span><span>🎧 24/7 কাস্টমার সাপোর্ট</span><button class="customer-auth-link" id="customerAuthTrigger" type="button" onclick="window.openCustomerAuth()">👤 Login / Register</button><span class="customer-account" id="customerAccountBar" style="display:none"></span></div></div>
