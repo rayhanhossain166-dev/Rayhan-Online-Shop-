@@ -1,0 +1,23 @@
+{
+  "name": "Rayhan Online Shop",
+  "short_name": "Rayhan Shop",
+  "description": "Shop bedsheets and ladies dresses from Rayhan Online Shop.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#fffaff",
+  "theme_color": "#4b087f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
