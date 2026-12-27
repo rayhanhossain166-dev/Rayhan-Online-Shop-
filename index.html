@@ -1110,6 +1110,17 @@ const rosLanguageObserver=new MutationObserver(records=>{for(const r of records)
 rosLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 window.setSiteLanguage(rosLanguage);
 
+/* Expose the module-scoped storefront data/helpers to the classic-script variant picker below.
+   Without these bridges, its product lookup and Supabase request throw ReferenceError and the
+   legacy color buttons remain visible instead of the image swatches. */
+Object.defineProperties(window,{
+  products:{configurable:true,get:()=>products},
+  supabase:{configurable:true,get:()=>supabase}
+});
+window.money=money;
+window.esc=esc;
+window.rosDisplayProductName=rosDisplayProductName;
+
 </script>
 
 <script>
