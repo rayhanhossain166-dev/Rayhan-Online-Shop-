@@ -1,5 +1,5 @@
 /* Rayhan Online Shop: lightweight navigation fallback. Product/order data stays network-connected. */
-const CACHE_NAME = "rayhan-shop-shell-v2";
+const CACHE_NAME = "rayhan-shop-shell-v3";
 const SHELL = ["/", "/favicon.svg", "/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
