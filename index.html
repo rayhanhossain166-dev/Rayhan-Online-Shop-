@@ -1118,10 +1118,11 @@ window.rosCurrentVariantProduct = null;
     if(colorBox)colorBox.innerHTML=colorsFor(p.id).map(v=>'<button type="button" class="ros-color-choice '+(window.rosSelectedVariant.color===v.color_name?'active':'')+'" onclick="window.rosChooseColor('+JSON.stringify(v.color_name).replace(/"/g,"&quot;")+')">'+(v.image_url?'<img src="'+esc(v.image_url)+'" alt="'+esc(v.color_name)+'">':'<span class="ros-color-fallback" style="background:'+((/^#[0-9a-fA-F]{3,8}$/.test(v.color_code||"")?v.color_code:"#ddd"))+'"></span>')+'<span>'+esc(v.color_name)+'</span></button>').join("");
     const selected=rows.filter(v=>v.color_name===window.rosSelectedVariant.color);
     if(sizeBox)sizeBox.innerHTML=selected.map(v=>'<button type="button" class="ros-size-choice '+(window.rosSelectedVariant.size===v.size?'active':'')+'" '+(Number(v.stock)<=0?'disabled':'')+' onclick="window.rosChooseSize('+JSON.stringify(v.size).replace(/"/g,"&quot;")+')">'+esc(v.size||'Standard')+'<small>'+(Number(v.stock)>0?'Stock: '+Number(v.stock):'Out of stock')+'</small></button>').join("")||'<span style="color:#777;font-size:13px">Choose a color to see available sizes.</span>';
-    const chosen=selected.find(v=>v.size===window.rosSelectedVariant.size)||selected[0];
+    const chosen=selected.find(v=>v.size===window.rosSelectedVariant.size&&v.image_url)||selected.find(v=>v.size===window.rosSelectedVariant.size)||selected.find(v=>v.image_url)||selected[0];
     if(chosen){
       window.rosSelectedVariant.variantId=chosen.id;
-      const urls=[...new Set([chosen.image_url].concat(chosen.gallery_images||[]).filter(Boolean))];
+      const imageRow=selected.find(v=>v.size===window.rosSelectedVariant.size&&v.image_url)||selected.find(v=>v.image_url)||chosen;
+      const urls=[...new Set([imageRow?.image_url,...(imageRow?.gallery_images||[]),chosen.image_url,...(chosen.gallery_images||[])].filter(Boolean))];
       const hero=document.getElementById("rosDetailHero");
       if(hero&&urls[0])hero.src=urls[0];
       const gallery=document.getElementById("rosDetailGallery");
@@ -1240,4 +1241,49 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
  window.addEventListener("appinstalled",function(){installEvent=null;btn.style.display="none";});
 })();
 </script>
+
+<script id="ROS_LEGACY_COLOR_IMAGE_SYNC_V1">
+/* Keep the older product-details color buttons connected to their matching variant photos. */
+(function(){
+  window.chooseProductVariant=async function(type,value,button){
+    if(typeof selectedProductVariants!=="undefined") selectedProductVariants[type]=value;
+    const group=button?.parentElement;
+    if(group){
+      group.querySelectorAll(".variant-option").forEach(b=>b.classList.toggle("active",b===button));
+    }
+    if(type!=="color") return;
+    const detail=document.getElementById("productDetailsContent");
+    const imageButton=detail?.querySelector(".detail-image-open");
+    const productId=imageButton?.dataset.productId || window.rosCurrentVariantProduct?.id;
+    if(!productId) return;
+    try{
+      if(!window.rosVariantLoadDone && window.rosVariantLoadPromise) await window.rosVariantLoadPromise;
+      let variants=Array.isArray(window.rosProductVariants)?window.rosProductVariants:[];
+      let matches=variants.filter(v=>String(v.product_id)===String(productId)&&v.color_name===value&&v.active!==false);
+      if(!matches.length){
+        const result=await supabase.from("product_variants")
+          .select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active")
+          .eq("product_id",productId).eq("color_name",value).eq("active",true);
+        if(!result.error && Array.isArray(result.data)){
+          matches=result.data;
+          window.rosProductVariants=variants.filter(v=>String(v.product_id)!==String(productId)).concat(matches);
+        }
+      }
+      const imageVariant=matches.find(v=>v.image_url) || matches.find(v=>Array.isArray(v.gallery_images)&&v.gallery_images.length);
+      const imageUrl=imageVariant?.image_url || imageVariant?.gallery_images?.[0];
+      if(!imageUrl) return;
+      const img=detail?.querySelector(".detail-image") || detail?.querySelector("#rosDetailHero");
+      if(img){
+        img.src=imageUrl;
+        img.dataset.variantImageUrl=imageUrl;
+      }
+      if(imageButton) imageButton.dataset.currentVariantImage=imageUrl;
+      window.rosLegacySelectedVariantImage=imageUrl;
+    }catch(error){
+      console.warn("Selected color image could not be updated:",error);
+    }
+  };
+})();
+</script>
+
 </body></html>
