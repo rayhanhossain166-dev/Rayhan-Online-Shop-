@@ -1357,4 +1357,68 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 })();
 </script>
 
+
+<script id="ROS_LIVE_COLOR_CARD_SELECTOR_V1">
+/* Replace legacy text-only color buttons with image-led cards in product details. */
+(function(){
+  const style=document.createElement("style");
+  style.textContent=`
+    #productDetailsContent #detailColorOptions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;margin-top:12px!important}
+    #productDetailsContent #detailColorOptions .ros-new-color-card{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:0!important;padding:8px!important;border:1.5px solid #e8dff0!important;border-radius:16px!important;background:#fff!important;color:#342044!important;box-shadow:0 3px 12px rgba(48,18,70,.07)!important;white-space:normal!important;text-align:center!important;overflow:hidden!important;cursor:pointer!important;transition:border-color .18s,box-shadow .18s,transform .18s!important}
+    #productDetailsContent #detailColorOptions .ros-new-color-card.active{border:2px solid #7626ad!important;background:#fbf6ff!important;box-shadow:0 0 0 3px rgba(118,38,173,.13),0 7px 18px rgba(48,18,70,.12)!important;transform:translateY(-2px)!important}
+    #productDetailsContent .ros-new-color-card .ros-new-color-image{position:relative!important;display:block!important;width:100%!important;aspect-ratio:4/5!important;overflow:hidden!important;border-radius:11px!important;background:#f5eff9!important}
+    #productDetailsContent .ros-new-color-card .ros-new-color-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+    #productDetailsContent .ros-new-color-card .ros-new-color-fallback{display:grid!important;width:100%!important;height:100%!important;place-items:center!important;background:linear-gradient(145deg,#f8f2fb,#e9def2)!important;color:#6c4387!important;font-size:28px!important}
+    #productDetailsContent .ros-new-color-card .ros-new-color-name{display:block!important;min-height:34px!important;font-size:11px!important;line-height:1.35!important;font-weight:800!important;overflow-wrap:anywhere!important}
+    #productDetailsContent .ros-new-color-card .ros-new-color-check{position:absolute!important;top:14px!important;right:14px!important;display:none!important;width:25px!important;height:25px!important;place-items:center!important;border-radius:50%!important;background:#7025a9!important;color:#fff!important;font-size:14px!important;font-weight:900!important;box-shadow:0 2px 7px #0003!important}
+    #productDetailsContent .ros-new-color-card.active .ros-new-color-check{display:grid!important}
+    #productDetailsContent .ros-new-color-card .ros-new-color-hint{display:none!important;font-size:9px!important;font-weight:850!important;color:#7025a9!important}
+    #productDetailsContent .ros-new-color-card.active .ros-new-color-hint{display:block!important}
+    @media(max-width:520px){#productDetailsContent #detailColorOptions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#productDetailsContent #detailColorOptions .ros-new-color-card{padding:6px!important;border-radius:13px!important}#productDetailsContent .ros-new-color-card .ros-new-color-name{font-size:10.5px!important}}
+  `;
+  document.head.appendChild(style);
+  const getClient=()=>window.supabase;
+  const compactName=name=>String(name||"").replace(/\s+(Floral Printed Three Piece|Premium Embroidered Three Piece|Embroidered Three Piece)$/i,"").trim()||String(name||"");
+  async function renderColorCards(productId){
+    const box=document.getElementById("detailColorOptions");
+    if(!box||!productId)return;
+    const client=getClient();
+    if(!client||!client.from)return;
+    const result=await client.from("product_variants")
+      .select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active")
+      .eq("product_id",productId).eq("active",true);
+    if(result.error||!Array.isArray(result.data)||!result.data.length)return;
+    const rows=result.data;
+    const unique=[];
+    const seen=new Set();
+    rows.forEach(row=>{const name=String(row.color_name||"").trim();if(name&&!seen.has(name)){seen.add(name);unique.push(row);}});
+    if(!unique.length)return;
+    const current=typeof selectedProductVariants!=="undefined"?selectedProductVariants.color:"";
+    box.innerHTML=unique.map(row=>{
+      const name=String(row.color_name||"");
+      const photo=row.image_url||(Array.isArray(row.gallery_images)?row.gallery_images[0]:"");
+      const active=name===current;
+      const safeName=esc(name);
+      const safePhoto=photo?esc(photo):"";
+      const fallbackColor=/^#[0-9a-fA-F]{3,8}$/.test(row.color_code||"")?row.color_code:"#eee5f4";
+      return '<button type="button" class="variant-option ros-new-color-card '+(active?'active':'')+'" data-variant-value="'+safeName+'" aria-label="Choose '+safeName+'" aria-pressed="'+(active?'true':'false')+'"><span class="ros-new-color-image">'+(safePhoto?'<img src="'+safePhoto+'" alt="'+safeName+'" loading="lazy">':'<span class="ros-new-color-fallback" style="background:'+fallbackColor+'">✦</span>')+'<span class="ros-new-color-check">✓</span></span><span class="ros-new-color-name">'+esc(compactName(name))+'</span><span class="ros-new-color-hint">SELECTED</span></button>';
+    }).join("");
+    box.querySelectorAll(".ros-new-color-card").forEach(button=>{
+      button.addEventListener("click",function(){
+        box.querySelectorAll(".ros-new-color-card").forEach(card=>{const selected=card===button;card.classList.toggle("active",selected);card.setAttribute("aria-pressed",selected?"true":"false");});
+      });
+    });
+  }
+  const originalOpen=window.openProductDetails;
+  if(typeof originalOpen==="function"){
+    window.openProductDetails=function(id){
+      const result=originalOpen.apply(this,arguments);
+      const productId=String(id);
+      setTimeout(()=>renderColorCards(productId).catch(error=>console.warn("Color card rendering failed:",error)),80);
+      return result;
+    };
+  }
+})();
+</script>
+
 </body></html>
