@@ -1178,7 +1178,7 @@ window.rosSelectedVariant = {color:"",size:"",variantId:null};
 window.rosCurrentVariantProduct = null;
 (function(){
   const style=document.createElement("style");
-  style.textContent="#productDetailsContent .ros-color-picker{display:flex!important;flex-wrap:nowrap!important;gap:11px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:8px 3px 14px!important;margin-top:9px!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch; scrollbar-width:thin}#productDetailsContent .ros-color-choice{position:relative!important;flex:0 0 94px!important;min-width:94px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:6px!important;border:1.5px solid #e6dced!important;border-radius:14px!important;background:#fff!important;color:#38234a!important;box-shadow:0 2px 9px rgba(60,25,85,.06)!important;cursor:pointer!important;scroll-snap-align:start;transition:all .18s ease!important}#productDetailsContent .ros-color-choice.active{border:2px solid #762bb0!important;background:#fbf6ff!important;box-shadow:0 0 0 3px rgba(118,43,176,.12),0 5px 15px rgba(60,25,85,.12)!important;transform:translateY(-2px)}#productDetailsContent .ros-color-choice .ros-swatch-photo{position:relative!important;display:block!important;width:100%!important;height:94px!important;overflow:hidden!important;border-radius:9px!important;background:#f3edf7!important}#productDetailsContent .ros-color-choice img,#productDetailsContent .ros-color-choice .ros-color-fallback{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:9px!important}#productDetailsContent .ros-color-choice .ros-swatch-check{display:none!important;position:absolute!important;right:5px!important;top:5px!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#7025a9!important;color:#fff!important;align-items:center!important;justify-content:center!important;font-size:13px!important;font-weight:900!important;box-shadow:0 2px 7px #0003!important}#productDetailsContent .ros-color-choice.active .ros-swatch-check{display:flex!important}#productDetailsContent .ros-color-choice .ros-swatch-name{display:block!important;width:100%!important;min-height:29px!important;font-size:10.5px!important;line-height:1.3!important;text-align:center!important;font-weight:750!important;overflow-wrap:anywhere!important}#productDetailsContent .ros-color-choice .ros-swatch-selected{display:none!important;font-size:9px!important;line-height:1!important;color:#7025a9!important;font-weight:850!important}#productDetailsContent .ros-color-choice.active .ros-swatch-selected{display:block!important}#productDetailsContent .ros-size-choice{min-width:65px!important;padding:10px 12px!important;border:1.5px solid #ded3e8!important;border-radius:11px!important;background:#fff!important;color:#39264b!important;font-weight:800!important}#productDetailsContent .ros-size-choice.active{background:#7025a9!important;color:#fff!important;border-color:#7025a9!important}#productDetailsContent .ros-size-choice:disabled{opacity:.38!important;text-decoration:line-through!important}#rosDetailHero{transition:opacity .18s ease!important}@media(max-width:520px){#productDetailsContent .ros-color-choice{flex-basis:88px!important;min-width:88px!important}#productDetailsContent .ros-color-choice .ros-swatch-photo{height:88px!important}}";
+  style.textContent="#productDetailsContent .ros-color-picker{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;overflow:visible!important;padding:10px 2px 14px!important;margin-top:10px!important;scroll-snap-type:none!important}#productDetailsContent .ros-color-choice{position:relative!important;min-width:0!important;width:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:8px!important;border:1.5px solid #e8dff0!important;border-radius:16px!important;background:#fff!important;color:#38234a!important;box-shadow:0 3px 12px rgba(60,25,85,.07)!important;cursor:pointer!important;transition:all .18s ease!important;overflow:hidden!important}#productDetailsContent .ros-color-choice.active{border:2px solid #762bb0!important;background:#fbf6ff!important;box-shadow:0 0 0 3px rgba(118,43,176,.12),0 7px 18px rgba(60,25,85,.12)!important;transform:translateY(-2px)}#productDetailsContent .ros-color-choice .ros-swatch-photo{position:relative!important;display:block!important;width:100%!important;aspect-ratio:4/5!important;height:auto!important;overflow:hidden!important;border-radius:11px!important;background:#f3edf7!important}#productDetailsContent .ros-color-choice img,#productDetailsContent .ros-color-choice .ros-color-fallback{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:11px!important}#productDetailsContent .ros-color-choice .ros-swatch-check{display:none!important;position:absolute!important;right:7px!important;top:7px!important;width:25px!important;height:25px!important;border-radius:50%!important;background:#7025a9!important;color:#fff!important;align-items:center!important;justify-content:center!important;font-size:14px!important;font-weight:900!important;box-shadow:0 2px 7px #0003!important}#productDetailsContent .ros-color-choice.active .ros-swatch-check{display:flex!important}#productDetailsContent .ros-color-choice .ros-swatch-name{display:block!important;width:100%!important;min-height:32px!important;font-size:11px!important;line-height:1.35!important;text-align:center!important;font-weight:800!important;overflow-wrap:anywhere!important;white-space:normal!important}#productDetailsContent .ros-color-choice .ros-swatch-selected{display:none!important;font-size:9px!important;line-height:1!important;color:#7025a9!important;font-weight:850!important;text-align:center!important}#productDetailsContent .ros-color-choice.active .ros-swatch-selected{display:block!important}#productDetailsContent .ros-size-choice{min-width:65px!important;padding:10px 12px!important;border:1.5px solid #ded3e8!important;border-radius:11px!important;background:#fff!important;color:#39264b!important;font-weight:800!important}#productDetailsContent .ros-size-choice.active{background:#7025a9!important;color:#fff!important;border-color:#7025a9!important}#productDetailsContent .ros-size-choice:disabled{opacity:.38!important;text-decoration:line-through!important}#rosDetailHero{display:block!important;width:100%!important;max-height:520px!important;object-fit:contain!important;border-radius:16px!important;background:#faf7fc!important;transition:opacity .18s ease!important}@media(max-width:520px){#productDetailsContent .ros-color-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#productDetailsContent .ros-color-choice{padding:6px!important;border-radius:13px!important}#productDetailsContent .ros-color-choice .ros-swatch-name{font-size:10.5px!important}}";
   document.head.appendChild(style);
   const rowsFor=id=>window.rosProductVariants.filter(v=>String(v.product_id)===String(id)&&v.active!==false);
   const colorsFor=id=>{const seen=new Set();return rowsFor(id).filter(v=>{if(seen.has(v.color_name))return false;seen.add(v.color_name);return true;});};
@@ -1358,67 +1358,6 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 </script>
 
 
-<script id="ROS_LIVE_COLOR_CARD_SELECTOR_V1">
-/* Replace legacy text-only color buttons with image-led cards in product details. */
-(function(){
-  const style=document.createElement("style");
-  style.textContent=`
-    #productDetailsContent #detailColorOptions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;margin-top:12px!important}
-    #productDetailsContent #detailColorOptions .ros-new-color-card{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:0!important;padding:8px!important;border:1.5px solid #e8dff0!important;border-radius:16px!important;background:#fff!important;color:#342044!important;box-shadow:0 3px 12px rgba(48,18,70,.07)!important;white-space:normal!important;text-align:center!important;overflow:hidden!important;cursor:pointer!important;transition:border-color .18s,box-shadow .18s,transform .18s!important}
-    #productDetailsContent #detailColorOptions .ros-new-color-card.active{border:2px solid #7626ad!important;background:#fbf6ff!important;box-shadow:0 0 0 3px rgba(118,38,173,.13),0 7px 18px rgba(48,18,70,.12)!important;transform:translateY(-2px)!important}
-    #productDetailsContent .ros-new-color-card .ros-new-color-image{position:relative!important;display:block!important;width:100%!important;aspect-ratio:4/5!important;overflow:hidden!important;border-radius:11px!important;background:#f5eff9!important}
-    #productDetailsContent .ros-new-color-card .ros-new-color-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
-    #productDetailsContent .ros-new-color-card .ros-new-color-fallback{display:grid!important;width:100%!important;height:100%!important;place-items:center!important;background:linear-gradient(145deg,#f8f2fb,#e9def2)!important;color:#6c4387!important;font-size:28px!important}
-    #productDetailsContent .ros-new-color-card .ros-new-color-name{display:block!important;min-height:34px!important;font-size:11px!important;line-height:1.35!important;font-weight:800!important;overflow-wrap:anywhere!important}
-    #productDetailsContent .ros-new-color-card .ros-new-color-check{position:absolute!important;top:14px!important;right:14px!important;display:none!important;width:25px!important;height:25px!important;place-items:center!important;border-radius:50%!important;background:#7025a9!important;color:#fff!important;font-size:14px!important;font-weight:900!important;box-shadow:0 2px 7px #0003!important}
-    #productDetailsContent .ros-new-color-card.active .ros-new-color-check{display:grid!important}
-    #productDetailsContent .ros-new-color-card .ros-new-color-hint{display:none!important;font-size:9px!important;font-weight:850!important;color:#7025a9!important}
-    #productDetailsContent .ros-new-color-card.active .ros-new-color-hint{display:block!important}
-    @media(max-width:520px){#productDetailsContent #detailColorOptions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#productDetailsContent #detailColorOptions .ros-new-color-card{padding:6px!important;border-radius:13px!important}#productDetailsContent .ros-new-color-card .ros-new-color-name{font-size:10.5px!important}}
-  `;
-  document.head.appendChild(style);
-  const getClient=()=>window.supabase;
-  const compactName=name=>String(name||"").replace(/\s+(Floral Printed Three Piece|Premium Embroidered Three Piece|Embroidered Three Piece)$/i,"").trim()||String(name||"");
-  async function renderColorCards(productId){
-    const box=document.getElementById("detailColorOptions");
-    if(!box||!productId)return;
-    const client=getClient();
-    if(!client||!client.from)return;
-    const result=await client.from("product_variants")
-      .select("id,product_id,color_name,color_code,size,stock,image_url,gallery_images,active")
-      .eq("product_id",productId).eq("active",true);
-    if(result.error||!Array.isArray(result.data)||!result.data.length)return;
-    const rows=result.data;
-    const unique=[];
-    const seen=new Set();
-    rows.forEach(row=>{const name=String(row.color_name||"").trim();if(name&&!seen.has(name)){seen.add(name);unique.push(row);}});
-    if(!unique.length)return;
-    const current=typeof selectedProductVariants!=="undefined"?selectedProductVariants.color:"";
-    box.innerHTML=unique.map(row=>{
-      const name=String(row.color_name||"");
-      const photo=row.image_url||(Array.isArray(row.gallery_images)?row.gallery_images[0]:"");
-      const active=name===current;
-      const safeName=esc(name);
-      const safePhoto=photo?esc(photo):"";
-      const fallbackColor=/^#[0-9a-fA-F]{3,8}$/.test(row.color_code||"")?row.color_code:"#eee5f4";
-      return '<button type="button" class="variant-option ros-new-color-card '+(active?'active':'')+'" data-variant-value="'+safeName+'" aria-label="Choose '+safeName+'" aria-pressed="'+(active?'true':'false')+'"><span class="ros-new-color-image">'+(safePhoto?'<img src="'+safePhoto+'" alt="'+safeName+'" loading="lazy">':'<span class="ros-new-color-fallback" style="background:'+fallbackColor+'">✦</span>')+'<span class="ros-new-color-check">✓</span></span><span class="ros-new-color-name">'+esc(compactName(name))+'</span><span class="ros-new-color-hint">SELECTED</span></button>';
-    }).join("");
-    box.querySelectorAll(".ros-new-color-card").forEach(button=>{
-      button.addEventListener("click",function(){
-        box.querySelectorAll(".ros-new-color-card").forEach(card=>{const selected=card===button;card.classList.toggle("active",selected);card.setAttribute("aria-pressed",selected?"true":"false");});
-      });
-    });
-  }
-  const originalOpen=window.openProductDetails;
-  if(typeof originalOpen==="function"){
-    window.openProductDetails=function(id){
-      const result=originalOpen.apply(this,arguments);
-      const productId=String(id);
-      setTimeout(()=>renderColorCards(productId).catch(error=>console.warn("Color card rendering failed:",error)),80);
-      return result;
-    };
-  }
-})();
-</script>
+
 
 </body></html>
