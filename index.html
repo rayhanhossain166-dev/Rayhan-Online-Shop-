@@ -581,6 +581,19 @@ button,.btn,.category-tile,.chip{-webkit-tap-highlight-color:transparent;touch-a
  .ros-mobile-dock a:active,.ros-mobile-dock button:active{background:#f0e2ff;color:#4b087f}
 }
 </style>
+
+<style id="ROS_PREMIUM_COLOR_SWATCHES_V2">
+/* Image-first color selector used by common fashion storefronts. */
+.ros-color-picker{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px!important;margin-top:10px}
+.ros-color-choice{position:relative;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:7px!important;border:2px solid #eadcf7!important;border-radius:15px!important;background:#fff!important;color:#43205c!important;box-shadow:0 4px 13px #4b087f0d!important;transition:border-color .18s,transform .18s,box-shadow .18s}
+.ros-color-choice:hover{transform:translateY(-2px);box-shadow:0 8px 18px #4b087f18!important}
+.ros-color-choice.active{border-color:#7514b4!important;box-shadow:0 0 0 3px #7514b422,0 8px 20px #4b087f16!important;background:#fcf7ff!important}
+.ros-color-choice img,.ros-color-fallback{width:100%!important;height:112px!important;object-fit:cover!important;border-radius:10px!important;background:#f5effa!important}
+.ros-color-choice span:last-child{font-size:12px!important;line-height:1.35;text-align:center;min-height:31px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.ros-color-choice.active:after{content:'✓ Selected';position:absolute;top:12px;right:12px;background:#6500a5;color:white;padding:4px 8px;border-radius:30px;font-size:10px;font-weight:850;box-shadow:0 2px 8px #23003c55}
+#rosDetailHero{transition:opacity .16s ease}
+@media(max-width:520px){.ros-color-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}.ros-color-choice img,.ros-color-fallback{height:100px!important}.ros-color-choice{padding:6px!important}}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap"><div class="language-switch"><button id="langEnglish" type="button" onclick="window.setSiteLanguage('en')">English</button><button id="langBangla" type="button" onclick="window.setSiteLanguage('bn')">বাংলা</button></div><span>🚚 সারা বাংলাদেশে ডেলিভারি</span><span>🛡️ নিরাপদ পেমেন্ট</span><span>🎧 24/7 কাস্টমার সাপোর্ট</span><button class="customer-auth-link" id="customerAuthTrigger" type="button" onclick="window.openCustomerAuth()">👤 Login / Register</button><span class="customer-account" id="customerAccountBar" style="display:none"></span></div></div>
@@ -1115,6 +1128,7 @@ window.rosCurrentVariantProduct = null;
   function updateVariantPicker(p){
     const rows=rowsFor(p.id),colorBox=document.getElementById("detailColorOptions"),sizeBox=document.getElementById("detailSizeOptions");
     if(!rows.length)return;
+    if(!window.rosSelectedVariant.color){const firstColor=colorsFor(p.id)[0];if(firstColor)window.rosSelectedVariant.color=firstColor.color_name;}
     if(colorBox)colorBox.innerHTML=colorsFor(p.id).map(v=>'<button type="button" class="ros-color-choice '+(window.rosSelectedVariant.color===v.color_name?'active':'')+'" onclick="window.rosChooseColor('+JSON.stringify(v.color_name).replace(/"/g,"&quot;")+')">'+(v.image_url?'<img src="'+esc(v.image_url)+'" alt="'+esc(v.color_name)+'">':'<span class="ros-color-fallback" style="background:'+((/^#[0-9a-fA-F]{3,8}$/.test(v.color_code||"")?v.color_code:"#ddd"))+'"></span>')+'<span>'+esc(v.color_name)+'</span></button>').join("");
     const selected=rows.filter(v=>v.color_name===window.rosSelectedVariant.color);
     if(sizeBox)sizeBox.innerHTML=selected.map(v=>'<button type="button" class="ros-size-choice '+(window.rosSelectedVariant.size===v.size?'active':'')+'" '+(Number(v.stock)<=0?'disabled':'')+' onclick="window.rosChooseSize('+JSON.stringify(v.size).replace(/"/g,"&quot;")+')">'+esc(v.size||'Standard')+'<small>'+(Number(v.stock)>0?'Stock: '+Number(v.stock):'Out of stock')+'</small></button>').join("")||'<span style="color:#777;font-size:13px">Choose a color to see available sizes.</span>';
