@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4b087f">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">
@@ -485,6 +485,102 @@ header .navlinks a:hover{color:#4b087f}
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2.95.0">
 <link rel="dns-prefetch" href="//esm.sh">
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rayhan Shop">
+<style id="ROS_APP_LIKE_RESPONSIVE_V1">
+/* App-like mobile experience + spacious desktop layout */
+:root{color-scheme:light}
+html{scroll-padding-top:100px;-webkit-text-size-adjust:100%}
+body{min-width:320px;overflow-x:hidden}
+img{max-width:100%}
+button,.btn,.category-tile,.chip{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(min-width:1100px){
+ .wrap{width:calc(100% - 64px);max-width:1600px}
+ .nav{min-height:84px;flex-wrap:wrap;row-gap:10px;padding:12px 0}
+ .nav .brand{flex:0 0 auto}
+ .nav>.searchbar{max-width:720px!important;flex:1 1 360px!important}
+ .nav .actions{flex:0 0 auto}
+ .navlinks{flex:1 0 100%;justify-content:center;gap:clamp(22px,3vw,52px);padding:5px 0 2px}
+ .navlinks a{font-size:16px}
+ .hero-banner{height:clamp(380px,31vw,520px);background-position:center 48%}
+ .hero-copy{left:max(5%,calc((100% - 1500px)/2));width:min(40%,560px)}
+ .products{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+ .product-art{height:clamp(160px,14vw,230px)}
+ .product-body{padding:14px}
+ .product h3{font-size:15px}
+ .section{padding:38px 0 46px}
+}
+@media(min-width:1500px){
+ .products{grid-template-columns:repeat(7,minmax(0,1fr));gap:20px}
+ .hero-banner{height:500px}
+}
+@media(max-width:700px){
+ html{scroll-padding-top:82px}
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom));background:#fbf7ff}
+ .top{padding:5px 0;font-size:11px}
+ .top .wrap{gap:4px 10px}
+ .top .wrap>span{display:none}
+ .top .language-switch{display:none}
+ .top .customer-auth-link,.top .customer-account{font-size:11px}
+ header{top:0;box-shadow:0 4px 18px #35005f14}
+ .nav{min-height:unset;padding:9px 13px 10px;gap:9px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand cart" "search search"}
+ .nav .brand{grid-area:brand;font-size:17px;gap:8px}
+ .nav .logo{width:38px;height:38px;border-radius:12px}
+ .nav .actions{grid-area:cart}
+ .nav .actions .btn{border-radius:13px;padding:10px 13px;min-height:42px}
+ .nav>.searchbar{grid-area:search;width:100%;max-width:none!important;margin:0!important;gap:7px}
+ .nav>.searchbar input{height:43px;border-radius:13px;padding:10px 13px;font-size:14px}
+ .nav>.searchbar button{min-width:46px;border-radius:12px}
+ .navlinks{display:none!important}
+ .hero{padding:0}
+ .hero-banner{height:clamp(250px,72vw,340px);min-height:250px;border-radius:0 0 22px 22px;background-position:58% center}
+ .hero-copy{left:5%;width:59%;max-width:270px}
+ .hero h1{font-size:clamp(27px,7vw,36px);margin:10px 0;line-height:1.12}
+ .hero p{font-size:12px;line-height:1.45}
+ .hero .eyebrow{font-size:10px;padding:5px 8px}
+ .hero-cta{font-size:12px;padding:9px 12px}
+ .category-showcase{padding:13px 0 7px}
+ .category-showcase .wrap{width:calc(100% - 22px)}
+ .category-tile{border-radius:15px;min-height:94px}
+ .offer-strip{border-radius:14px;margin:9px 11px 0}
+ .section{padding:24px 0 30px}
+ .section>.wrap{width:calc(100% - 22px)}
+ .section-head h2{font-size:21px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{border-radius:15px;box-shadow:0 5px 18px #4b087f12}
+ .product-art{height:clamp(132px,39vw,190px)}
+ .product-body{padding:10px}
+ .product h3{font-size:13px;line-height:1.35;min-height:35px}
+ .product .price{font-size:16px}
+ .product-actions-stacked .order-now-btn{min-height:40px;border-radius:12px}
+ .benefits{padding:15px 0}
+ footer{padding:28px 0 18px}
+ .overlay{padding:10px;align-items:flex-end}
+ .modal{border-radius:22px 22px 14px 14px;max-height:88dvh;padding:18px}
+ .ros-detail-hero{max-height:42dvh}
+ .ros-detail-gallery button{flex-basis:58px}
+ .ros-detail-gallery img{width:50px;height:58px}
+ .detail-buttons{display:grid;grid-template-columns:1fr 1fr}
+ .detail-buttons button:first-child{grid-column:1/-1}
+ .ros-color-choice{min-width:68px}
+ .ros-color-choice img,.ros-color-fallback{width:56px;height:56px}
+ .ros-size-choice{min-width:54px}
+ .dress-collection-banner{border-radius:15px}
+ .customer-auth-link{font-size:11px}
+}
+/* Fixed, thumb-friendly mobile app navigation */
+.ros-mobile-dock{display:none}
+@media(max-width:700px){
+ .ros-mobile-dock{position:fixed;z-index:45;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fffafff2;border-top:1px solid #e8d8f6;box-shadow:0 -7px 24px #35005f16;backdrop-filter:blur(18px)}
+ .ros-mobile-dock a,.ros-mobile-dock button{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:transparent;color:#614078;text-decoration:none;font-size:10px;font-weight:750;border-radius:12px;padding:3px 1px}
+ .ros-mobile-dock .dock-icon{font-size:19px;line-height:1.15}
+ .ros-mobile-dock a:active,.ros-mobile-dock button:active{background:#f0e2ff;color:#4b087f}
+}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap"><div class="language-switch"><button id="langEnglish" type="button" onclick="window.setSiteLanguage('en')">English</button><button id="langBangla" type="button" onclick="window.setSiteLanguage('bn')">বাংলা</button></div><span>🚚 সারা বাংলাদেশে ডেলিভারি</span><span>🛡️ নিরাপদ পেমেন্ট</span><span>🎧 24/7 কাস্টমার সাপোর্ট</span><button class="customer-auth-link" id="customerAuthTrigger" type="button" onclick="window.openCustomerAuth()">👤 Login / Register</button><span class="customer-account" id="customerAccountBar" style="display:none"></span></div></div>
@@ -1104,4 +1200,17 @@ window.rosCurrentVariantProduct = null;
 })();
 </script>
 
+
+<nav class="ros-mobile-dock" aria-label="Mobile shopping navigation">
+ <a href="#home"><span class="dock-icon">⌂</span><span>Home</span></a>
+ <a href="#products"><span class="dock-icon">▦</span><span>Shop</span></a>
+ <a href="#offers"><span class="dock-icon">✦</span><span>Categories</span></a>
+ <button type="button" onclick="openCart()"><span class="dock-icon">🛒</span><span>Cart</span></button>
+ <button type="button" onclick="window.openCustomerProfile?window.openCustomerProfile():window.openCustomerAuth()"><span class="dock-icon">♙</span><span>Account</span></button>
+</nav>
+<script>
+if("serviceWorker" in navigator && location.protocol==="https:"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(e=>console.warn("App offline setup unavailable:",e)));
+}
+</script>
 </body></html>
