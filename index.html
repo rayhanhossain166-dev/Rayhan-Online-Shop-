@@ -1404,10 +1404,15 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 .ros-ad-copy span:nth-child(4n){color:#f7d5ff!important}
 .ros-ad-copy .ros-ad-gap{color:#ffdf5d!important;font-size:19px!important;padding:0 8px!important}
 @keyframes rosAdScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* Responsive hero framing: use the available screen area instead of shrinking images inside a contain box. */
+.hero-banner{height:clamp(430px,42vw,620px);min-height:430px}
+.ros-hero-slides{background:#ead5fb}
+.ros-hero-slide{object-fit:cover;object-position:center 38%;backface-visibility:hidden;will-change:transform}
+.hero-banner:after{background:linear-gradient(90deg,rgba(247,230,255,.91) 0%,rgba(247,230,255,.62) 23%,rgba(247,230,255,.08) 48%,rgba(79,0,119,0) 66%)}
 @media(max-width:700px){
- .hero-banner{height:clamp(300px,72vw,430px);min-height:300px}
- .ros-hero-slide{object-fit:contain;object-position:center center}
- .hero-banner:after{background:linear-gradient(90deg,rgba(247,230,255,.94) 0%,rgba(247,230,255,.72) 38%,rgba(247,230,255,.08) 78%)}
+ .hero-banner{height:clamp(360px,105vw,520px);min-height:360px}
+ .ros-hero-slide{object-fit:cover;object-position:center 34%}
+ .hero-banner:after{background:linear-gradient(90deg,rgba(247,230,255,.92) 0%,rgba(247,230,255,.58) 34%,rgba(247,230,255,.08) 68%,rgba(79,0,119,0) 100%)}
  .ros-advertising-strip{padding:10px 0!important}
  .ros-ad-copy{font-size:13px!important;padding-right:18px!important}
  .ros-ad-copy span{padding:0 10px!important}
