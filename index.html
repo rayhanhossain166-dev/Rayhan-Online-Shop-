@@ -1387,43 +1387,35 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 
 
 <style id="ROS_HOME_HERO_SLIDER_ADS_V1">
-/* Home hero-only enhancement: preserve existing copy, buttons and storefront layout. */
+/* Home hero visual refinement: full image framing and right-to-left slide motion. */
 .hero-banner{position:relative;isolation:isolate;overflow:hidden;background:#f3e6ff!important;background-image:none!important}
-.ros-hero-slides{position:absolute;inset:0;z-index:0;overflow:hidden}
-.ros-hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;opacity:0;transition:opacity .5s ease;display:block}
-.ros-hero-slide.is-active{opacity:1}
-.ros-hero-slide:not(:first-child){transform:scaleX(-1)}
+.ros-hero-slides{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(135deg,#f7eaff,#ead5fb)}
+.ros-hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;opacity:1;transform:translateX(100%);transition:transform 950ms cubic-bezier(.22,.7,.2,1);display:block;max-width:none}
+.ros-hero-slide.is-active{opacity:1;transform:translateX(0)}
+.ros-hero-slide.is-leaving{opacity:1;transform:translateX(-100%)}
 .hero-banner:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(247,230,255,.96) 0%,rgba(247,230,255,.78) 26%,rgba(247,230,255,.08) 53%,rgba(79,0,119,.02) 100%)}
 .hero-banner .hero-copy{z-index:2}
-.ros-advertising-strip{width:100%;overflow:hidden;background:linear-gradient(90deg,#f6eaff,#fffaff,#f1e2ff);border-top:1px solid #ead8f6;border-bottom:1px solid #ead8f6;padding:10px 0;color:#4a087b}
-.ros-ad-track{display:flex;width:max-content;align-items:center;animation:rosAdScroll 42s linear infinite;will-change:transform}
+.ros-advertising-strip{width:100%;overflow:hidden;background:linear-gradient(100deg,#3b006d 0%,#7200a8 48%,#4a087b 100%)!important;border:0!important;box-shadow:0 4px 18px rgba(76,0,120,.16);padding:12px 0!important;color:#fff}
+.ros-ad-track{display:flex;width:max-content;align-items:center;animation:rosAdScroll 58s linear infinite;will-change:transform}
 .ros-advertising-strip:hover .ros-ad-track{animation-play-state:paused}
-.ros-ad-copy{display:flex;flex-direction:column;justify-content:center;gap:3px;flex:0 0 auto;padding:0 34px 0 12px;white-space:nowrap;font-size:15px;font-weight:700;line-height:1.55}
-.ros-ad-copy span:nth-child(even){color:#6b2594;font-weight:600}
-.ros-ad-gap{font-size:18px;color:#9b5ac0;align-self:center;padding:2px 0}
+.ros-ad-copy{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;flex:0 0 auto;padding:0 28px 0 12px!important;white-space:nowrap!important;font-size:15px!important;font-weight:700!important;line-height:1.35!important;color:#fff!important}
+.ros-ad-copy span{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;white-space:nowrap!important;padding:0 15px!important;color:#fff!important}
+.ros-ad-copy span:nth-child(2n){color:#ffe66d!important;font-weight:700}
+.ros-ad-copy span:nth-child(4n){color:#f7d5ff!important}
+.ros-ad-copy .ros-ad-gap{color:#ffdf5d!important;font-size:19px!important;padding:0 8px!important}
 @keyframes rosAdScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:700px){
  .hero-banner{height:clamp(300px,72vw,430px);min-height:300px}
- .ros-hero-slide{object-position:58% center}
+ .ros-hero-slide{object-fit:contain;object-position:center center}
  .hero-banner:after{background:linear-gradient(90deg,rgba(247,230,255,.94) 0%,rgba(247,230,255,.72) 38%,rgba(247,230,255,.08) 78%)}
- .ros-advertising-strip{padding:8px 0}
- .ros-ad-copy{font-size:13px;gap:2px;padding-right:22px;line-height:1.5}
-}
-@media(prefers-reduced-motion:reduce){.ros-hero-slide{transition:none}.ros-ad-track{animation:none;transform:none}.ros-ad-copy[aria-hidden="true"]{display:none}}
-
-/* Refined timing and a single-line, colorful Bengali ticker. */
-.ros-hero-slide{transition:opacity 1.2s ease-in-out!important}
-.ros-advertising-strip{padding:12px 0!important;background:linear-gradient(100deg,#3b006d 0%,#7200a8 48%,#4a087b 100%)!important;border:0!important;box-shadow:0 4px 18px rgba(76,0,120,.16)}
-.ros-ad-track{animation:rosAdScroll 58s linear infinite!important}
-.ros-ad-copy{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;white-space:nowrap!important;padding:0 28px 0 12px!important;font-size:15px!important;font-weight:700!important;line-height:1.35!important;color:#fff!important}
-.ros-ad-copy span{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;white-space:nowrap!important;padding:0 15px!important;color:#fff!important}
-.ros-ad-copy span:nth-child(2n){color:#ffe66d!important}
-.ros-ad-copy span:nth-child(4n){color:#f7d5ff!important}
-.ros-ad-copy .ros-ad-gap{color:#ffdf5d!important;font-size:19px!important;padding:0 8px!important}
-@media(max-width:700px){
  .ros-advertising-strip{padding:10px 0!important}
  .ros-ad-copy{font-size:13px!important;padding-right:18px!important}
  .ros-ad-copy span{padding:0 10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .ros-hero-slide{transition:none!important}
+ .ros-ad-track{animation:none;transform:none}
+ .ros-ad-copy[aria-hidden="true"]{display:none}
 }
 </style>
 <script id="ROS_HOME_HERO_SLIDER_ADS_JS_V1">
@@ -1434,10 +1426,19 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
     window.rosHeroSliderStarted=true;
     let current=slides.findIndex(slide=>slide.classList.contains("is-active"));
     if(current<0) current=0;
+    slides.forEach((slide,index)=>{
+      slide.classList.toggle("is-active",index===current);
+      slide.classList.remove("is-leaving");
+    });
     window.setInterval(function(){
-      slides[current].classList.remove("is-active");
-      current=(current+1)%slides.length;
-      slides[current].classList.add("is-active");
+      const previous=current;
+      const next=(current+1)%slides.length;
+      slides[previous].classList.remove("is-active");
+      slides[previous].classList.add("is-leaving");
+      slides[next].classList.remove("is-leaving");
+      slides[next].classList.add("is-active");
+      current=next;
+      window.setTimeout(function(){slides[previous].classList.remove("is-leaving");},1000);
     },2000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initRayhanHeroSlider,{once:true});
