@@ -640,7 +640,32 @@ button,.btn,.category-tile,.chip{-webkit-tap-highlight-color:transparent;touch-a
 <nav class="navlinks"><a href="#home">⌂ হোম</a><a href="#products" onclick="window.setCategoryGroup('bed')">🛏 বেডশিট</a><a href="#products" onclick="window.setCategoryGroup('dress')">👗 লেডিস ড্রেস</a><a href="#products" onclick="window.setCategoryGroup('offer')">★ অফারসমূহ</a><a href="#about">আমাদের সম্পর্কে</a><a href="#help">🎧 সাহায্য</a><a href="#contact">☎ যোগাযোগ</a></nav>
 </div></header>
 <main>
-<section class="hero" id="home"><div class="hero-banner"><div class="hero-copy"><span class="eyebrow">💜 Purple Premium Collection</span><h1>সুন্দর ঘর,<br><span>সুন্দর জীবন</span></h1><p>প্রিমিয়াম বেডশিট ও স্টাইলিশ লেডিস ড্রেস এখন আরও সাশ্রয়ী মূল্যে!</p><a class="btn primary hero-cta" href="#products">এখনই কিনুন →</a></div></div></section>
+<section class="hero" id="home"><div class="hero-banner">
+<div class="ros-hero-slides" aria-label="Rayhan Online Shop featured collections">
+<img class="ros-hero-slide is-active" src="hero-banner.png" alt="Original purple premium bedsheet and ladies dress collection" fetchpriority="high" decoding="async">
+<img class="ros-hero-slide" src="ros-hero-purple.webp" alt="Purple collection with one female model and matching bedsheet" loading="eager" decoding="async">
+<img class="ros-hero-slide" src="ros-hero-red.webp" alt="Red collection with one female model and matching bedsheet" loading="eager" decoding="async">
+<img class="ros-hero-slide" src="ros-hero-blue.webp" alt="Blue collection with one female model and matching bedsheet" loading="eager" decoding="async">
+<img class="ros-hero-slide" src="ros-hero-green.webp" alt="Green collection with one female model and matching bedsheet" loading="eager" decoding="async">
+</div><div class="hero-copy"><span class="eyebrow">💜 Purple Premium Collection</span><h1>সুন্দর ঘর,<br><span>সুন্দর জীবন</span></h1><p>প্রিমিয়াম বেডশিট ও স্টাইলিশ লেডিস ড্রেস এখন আরও সাশ্রয়ী মূল্যে!</p><a class="btn primary hero-cta" href="#products">এখনই কিনুন →</a></div></div></section>
+<div class="ros-advertising-strip" aria-label="বেডশিট ও লেডিস ড্রেসের বিজ্ঞাপন">
+  <div class="ros-ad-track">
+    <div class="ros-ad-copy">
+      <span>ঘরের সৌন্দর্য বাড়াতে বেছে নিন আকর্ষণীয় ডিজাইনের প্রিমিয়াম বেডশিট।</span>
+      <span>আপনার পছন্দের রঙে সাজিয়ে তুলুন স্বপ্নের ঘর, সাশ্রয়ী দামে সেরা কালেকশন!</span>
+      <span class="ros-ad-gap" aria-hidden="true">✦</span>
+      <span>রুচিশীল সাজে হয়ে উঠুন আরও আকর্ষণীয়, বেছে নিন ট্রেন্ডি লেডিস ড্রেস।</span>
+      <span>নতুন কালেকশন, মনকাড়া ডিজাইন ও সাশ্রয়ী দামে আপনার পছন্দের পোশাক!</span>
+    </div>
+    <div class="ros-ad-copy" aria-hidden="true">
+      <span>ঘরের সৌন্দর্য বাড়াতে বেছে নিন আকর্ষণীয় ডিজাইনের প্রিমিয়াম বেডশিট।</span>
+      <span>আপনার পছন্দের রঙে সাজিয়ে তুলুন স্বপ্নের ঘর, সাশ্রয়ী দামে সেরা কালেকশন!</span>
+      <span class="ros-ad-gap">✦</span>
+      <span>রুচিশীল সাজে হয়ে উঠুন আরও আকর্ষণীয়, বেছে নিন ট্রেন্ডি লেডিস ড্রেস।</span>
+      <span>নতুন কালেকশন, মনকাড়া ডিজাইন ও সাশ্রয়ী দামে আপনার পছন্দের পোশাক!</span>
+    </div>
+  </div>
+</div>
 <section class="category-showcase" id="offers"><div class="wrap"><div class="category-grid">
 <button class="category-tile" type="button" onclick="window.setCategoryGroup('bed')"><img class="cat-photo" src="hero-banner.png" alt="বেডশিট কালেকশন" loading="lazy" decoding="async" fetchpriority="low" style="object-position:38% 72%"><span><strong>বেডশিট</strong><small>Bed Sheet Collection</small></span><span class="cat-arrow">বিস্তারিত দেখুন →</span></button>
 <button class="category-tile" type="button" onclick="window.setCategoryGroup('dress')"><img class="cat-photo" src="ladies-dress-model.png" alt="লেডিস ড্রেস কালেকশনের মডেল" loading="lazy" decoding="async" fetchpriority="low" style="object-position:50% 25%"><span><strong>লেডিস ড্রেস</strong><small>Ladies Dress Collection</small></span><span class="cat-arrow">বিস্তারিত দেখুন →</span></button>
@@ -1360,4 +1385,46 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 
 
 
+
+<style id="ROS_HOME_HERO_SLIDER_ADS_V1">
+/* Home hero-only enhancement: preserve existing copy, buttons and storefront layout. */
+.hero-banner{position:relative;isolation:isolate;overflow:hidden;background:#f3e6ff!important;background-image:none!important}
+.ros-hero-slides{position:absolute;inset:0;z-index:0;overflow:hidden}
+.ros-hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;opacity:0;transition:opacity .5s ease;display:block}
+.ros-hero-slide.is-active{opacity:1}
+.hero-banner:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(247,230,255,.96) 0%,rgba(247,230,255,.78) 26%,rgba(247,230,255,.08) 53%,rgba(79,0,119,.02) 100%)}
+.hero-banner .hero-copy{z-index:2}
+.ros-advertising-strip{width:100%;overflow:hidden;background:linear-gradient(90deg,#f6eaff,#fffaff,#f1e2ff);border-top:1px solid #ead8f6;border-bottom:1px solid #ead8f6;padding:10px 0;color:#4a087b}
+.ros-ad-track{display:flex;width:max-content;align-items:center;animation:rosAdScroll 42s linear infinite;will-change:transform}
+.ros-advertising-strip:hover .ros-ad-track{animation-play-state:paused}
+.ros-ad-copy{display:flex;flex-direction:column;justify-content:center;gap:3px;flex:0 0 auto;padding:0 34px 0 12px;white-space:nowrap;font-size:15px;font-weight:700;line-height:1.55}
+.ros-ad-copy span:nth-child(even){color:#6b2594;font-weight:600}
+.ros-ad-gap{font-size:18px;color:#9b5ac0;align-self:center;padding:2px 0}
+@keyframes rosAdScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:700px){
+ .hero-banner{height:clamp(300px,72vw,430px);min-height:300px}
+ .ros-hero-slide{object-position:58% center}
+ .hero-banner:after{background:linear-gradient(90deg,rgba(247,230,255,.94) 0%,rgba(247,230,255,.72) 38%,rgba(247,230,255,.08) 78%)}
+ .ros-advertising-strip{padding:8px 0}
+ .ros-ad-copy{font-size:13px;gap:2px;padding-right:22px;line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){.ros-hero-slide{transition:none}.ros-ad-track{animation:none;transform:none}.ros-ad-copy[aria-hidden="true"]{display:none}}
+</style>
+<script id="ROS_HOME_HERO_SLIDER_ADS_JS_V1">
+(function(){
+  function initRayhanHeroSlider(){
+    const slides=Array.from(document.querySelectorAll(".ros-hero-slide"));
+    if(slides.length<2 || window.rosHeroSliderStarted) return;
+    window.rosHeroSliderStarted=true;
+    let current=0;
+    window.setInterval(function(){
+      slides[current].classList.remove("is-active");
+      current=(current+1)%slides.length;
+      slides[current].classList.add("is-active");
+    },500);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initRayhanHeroSlider,{once:true});
+  else initRayhanHeroSlider();
+})();
+</script>
 </body></html>
