@@ -630,6 +630,14 @@ button,.btn,.category-tile,.chip{-webkit-tap-highlight-color:transparent;touch-a
   }
 }
 </style>
+<style id="ROS_PRODUCT_GRID_VISIBILITY_REPAIR">
+#productsGrid{display:grid!important;visibility:visible!important;opacity:1!important;min-height:1px!important}
+#productsGrid>.home-product-group{display:block!important;visibility:visible!important;opacity:1!important}
+#productsGrid .products{display:grid!important;visibility:visible!important;opacity:1!important}
+#productsGrid .product{display:flex!important;visibility:visible!important;opacity:1!important}
+#productsGrid .product-art{display:grid!important;visibility:visible!important;min-height:130px!important}
+#productsGrid .product-art img{display:block!important;visibility:visible!important;opacity:1!important;max-width:100%!important}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap"><div class="language-switch"><button id="langEnglish" type="button" onclick="window.setSiteLanguage('en')">English</button><button id="langBangla" type="button" onclick="window.setSiteLanguage('bn')">বাংলা</button></div><span>🚚 সারা বাংলাদেশে ডেলিভারি</span><span>🛡️ নিরাপদ পেমেন্ট</span><span>🎧 24/7 কাস্টমার সাপোর্ট</span><button class="customer-auth-link" id="customerAuthTrigger" type="button" onclick="window.openCustomerAuth()">👤 Login / Register</button><span class="customer-account" id="customerAccountBar" style="display:none"></span></div></div>
@@ -948,7 +956,7 @@ function matchesCategoryGroup(p,group){
   return false;
 }
 function rosDisplayProductName(p){return String(p?.name_en||p?.name||p?.name_bn||"Product").trim();}
-function rosFormatDressSize(value){const raw=String(value??"").trim();const key=raw.toUpperCase().replace(/\s+/g,"");const map={M:`M : 30" -38"`,L:`L : 40" -42"`,XL:`XL : 44" -46"`,XXL:`XXL : 48" -52"`,"30-38":`M : 30" -38"`,"30"-38"":`M : 30" -38"`,"40-42":`L : 40" -42"`,"40"-42"":`L : 40" -42"`,"44-46":`XL : 44" -46"`,"44"-46"":`XL : 44" -46"`,"48-52":`XXL : 48" -52"`,"48"-52"":`XXL : 48" -52"`};return map[key]||raw;}
+function rosFormatDressSize(value){const raw=String(value??"").trim();const key=raw.toUpperCase().replace(/\s+/g,"");const map={M:`M : 30" -38"`,L:`L : 40" -42"`,XL:`XL : 44" -46"`,XXL:`XXL : 48" -52"`,"30-38":`M : 30" -38"`,'30"-38"':`M : 30" -38"`,"40-42":`L : 40" -42"`,'40"-42"':`L : 40" -42"`,"44-46":`XL : 44" -46"`,'44"-46"':`XL : 44" -46"`,"48-52":`XXL : 48" -52"`,'48"-52"':`XXL : 48" -52"`};return map[key]||raw;}
 function rosDressSizeGuide(){return `<div class="ros-size-guide"><b>সাইজ:</b><span>M : 30" -38"</span><span>L : 40" -42"</span><span>XL : 44" -46"</span><span>XXL : 48" -52"</span></div>`;}
 function renderProducts(){
   saveWishlist();
@@ -968,7 +976,7 @@ function renderProducts(){
     return categoryMatch&&searchMatch&&Number(p.price||0)>=minVal&&Number(p.price||0)<=maxVal;
   });
   const sort=document.getElementById("productSort")?.value||"default";if(sort==="low")list.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="high")list.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")list.sort((a,b)=>rosDisplayProductName(a).localeCompare(rosDisplayProductName(b),"en"));
-   const renderProductCards=items=>{const previous=list;list=items;const html=list.length?list.map(p=>`<article class="product" data-product-id="${p.id}"><button class="product-art product-image-open" type="button" aria-label="ছবি ও বিস্তারিত দেখুন" onclick="window.openProductDetails('${p.id}')">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(rosDisplayProductName(p))}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain">`:"🛍️"}</button><div class="product-body"><h3><button type="button" class="product-title-open" onclick="window.openProductDetails(this.closest('.product').dataset.productId)">${esc(rosDisplayProductName(p))}</button></h3><p>${esc(p.description||"")}</p>${matchesCategoryGroup(p,"dress")?rosDressSizeGuide():""}<div class="price">${Number(p.original_price)>Number(p.price)?`<span class="old-price">${money(p.original_price)}</span><span class="sale-price">${money(p.price)}</span>`:money(p.price)}</div><div class="product-actions product-actions-stacked"><button class="btn primary order-now-btn" onclick="window.buyNow('${p.id}')">🛒 Order Now</button><button class="btn light" onclick="window.addToCart('${p.id}')">কার্টে যোগ</button></div></div></article>`).join(""):'<div class="empty">এই ক্যাটাগরিতে এখনো কোনো সক্রিয় পণ্য পাওয়া যায়নি। Admin Panel থেকে পণ্যের ক্যাটাগরি “লেডিস ড্রেস” বা “Ladies Dress” দিয়ে সংরক্ষণ করুন।</div>';list=previous;return html;};
+   const renderProductCards=items=>{const previous=list;list=items;const html=list.length?list.map(p=>`<article class="product" data-product-id="${p.id}"><button class="product-art product-image-open" type="button" aria-label="ছবি ও বিস্তারিত দেখুন" onclick="window.openProductDetails('${p.id}')">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(rosDisplayProductName(p))}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='🛍️';" style="width:100%;height:100%;object-fit:contain">`:"🛍️"}</button><div class="product-body"><h3><button type="button" class="product-title-open" onclick="window.openProductDetails(this.closest('.product').dataset.productId)">${esc(rosDisplayProductName(p))}</button></h3><p>${esc(p.description||"")}</p>${matchesCategoryGroup(p,"dress")?rosDressSizeGuide():""}<div class="price">${Number(p.original_price)>Number(p.price)?`<span class="old-price">${money(p.original_price)}</span><span class="sale-price">${money(p.price)}</span>`:money(p.price)}</div><div class="product-actions product-actions-stacked"><button class="btn primary order-now-btn" onclick="window.buyNow('${p.id}')">🛒 Order Now</button><button class="btn light" onclick="window.addToCart('${p.id}')">কার্টে যোগ</button></div></div></article>`).join(""):'<div class="empty">এই ক্যাটাগরিতে এখনো কোনো সক্রিয় পণ্য পাওয়া যায়নি। Admin Panel থেকে পণ্যের ক্যাটাগরি “লেডিস ড্রেস” বা “Ladies Dress” দিয়ে সংরক্ষণ করুন।</div>';list=previous;return html;};
    const isAllProducts=activeCategory==="সব"||activeCategory==="All";
    if(isAllProducts){
      const dresses=list.filter(p=>matchesCategoryGroup(p,"dress")&&!matchesCategoryGroup(p,"bed"));
@@ -1023,10 +1031,18 @@ async function loadProducts(forceRefresh=false){
       const controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),PRODUCT_REQUEST_TIMEOUT);
       try{
-        const {data,error}=await supabase.from("products")
+        let {data,error}=await supabase.from("products")
           .select("id,name,name_en,name_bn,price,original_price,colors,sizes,stock,category,category_en,category_bn,description,description_en,description_bn,image_url,active")
           .eq("active",true).order("created_at",{ascending:false})
           .abortSignal(controller.signal);
+        if(error){
+          console.warn("Extended product query failed; retrying with core product fields:",error);
+          const fallback=await supabase.from("products")
+            .select("id,name,price,original_price,category,description,image_url,active")
+            .eq("active",true).order("created_at",{ascending:false})
+            .abortSignal(controller.signal);
+          data=fallback.data;error=fallback.error;
+        }
         clearTimeout(timeout);
         if(error)throw error;
         products=Array.isArray(data)?data:[];
